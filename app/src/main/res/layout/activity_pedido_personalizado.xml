@@ -6,7 +6,7 @@
     android:layout_height="match_parent"
     android:background="#FFF0F5"
     android:fillViewport="true"
-    tools:context=".PedidoPersonalizadoActivity">
+    tools:context=".Pedido_Personalizado">
 
     <LinearLayout
         android:layout_width="match_parent"

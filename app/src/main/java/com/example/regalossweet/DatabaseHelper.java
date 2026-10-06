@@ -2,15 +2,19 @@ package com.example.regalossweet;
 
 import android.content.ContentValues;
 import android.content.Context;
+import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "negocio_pedidos.db";
-    private static final int DATABASE_VERSION = 1;
+    private static final int DATABASE_VERSION = 2;
 
-    // TABLA PRODUCTOS
+    // ==================== TABLA PRODUCTOS ====================
     public static final String TABLE_PRODUCTOS = "Productos";
     public static final String COL_PROD_ID = "id_producto";
     public static final String COL_PROD_NOMBRE = "nombre";
@@ -18,7 +22,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     public static final String COL_PROD_PRECIO = "precio_estandar";
     public static final String COL_PROD_IMAGEN = "imagen_uri";
 
-    // TABLA INSUMOS
+    // ==================== TABLA INSUMOS ====================
     public static final String TABLE_INSUMOS = "Insumos";
     public static final String COL_INS_ID = "id_insumo";
     public static final String COL_INS_NOMBRE = "nombre";
@@ -27,14 +31,14 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     public static final String COL_INS_STOCK_ACTUAL = "stock_actual";
     public static final String COL_INS_STOCK_MINIMO = "stock_minimo";
 
-    // TABLA RECETA_INSUMOS
+    // ==================== TABLA RECETA_INSUMOS ====================
     public static final String TABLE_RECETA_INSUMOS = "Receta_Insumos";
     public static final String COL_REC_ID = "id_receta";
     public static final String COL_REC_PROD_ID = "id_producto";
     public static final String COL_REC_INS_ID = "id_insumo";
     public static final String COL_REC_CANTIDAD = "cantidad_requerida";
 
-    // TABLA PEDIDOS
+    // ==================== TABLA PEDIDOS ====================
     public static final String TABLE_PEDIDOS = "Pedidos";
     public static final String COL_PED_ID = "id_pedido";
     public static final String COL_PED_CLIENTE = "cliente_nombre";
@@ -54,6 +58,16 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     public static final String COL_PED_METODO_PAGO = "metodo_pago";
     public static final String COL_PED_ESTADO = "estado";
 
+    // ==================== TABLA DETALLE_PEDIDO (NUEVA) ====================
+    public static final String TABLE_DETALLE_PEDIDO = "Detalle_Pedido";
+    public static final String COL_DET_ID = "id_detalle";
+    public static final String COL_DET_PED_ID = "id_pedido";
+    public static final String COL_DET_PROD_ID = "id_producto";
+    public static final String COL_DET_CANTIDAD = "cantidad";
+    public static final String COL_DET_PRECIO = "precio_unitario";
+    public static final String COL_DET_SUBTOTAL = "subtotal";
+    public static final String COL_DET_NOTAS = "notas";
+
     public DatabaseHelper(Context context) {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
     }
@@ -61,40 +75,39 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     @Override
     public void onConfigure(SQLiteDatabase db) {
         super.onConfigure(db);
-        // Habilitar el soporte de claves foráneas en SQLite
         db.setForeignKeyConstraintsEnabled(true);
     }
 
     @Override
     public void onCreate(SQLiteDatabase db) {
-        // CREACIÓN DE TABLA PRODUCTOS
-        String CREATE_TABLE_PRODUCTOS = "CREATE TABLE " + TABLE_PRODUCTOS + " ("
+        // PRODUCTOS
+        db.execSQL("CREATE TABLE " + TABLE_PRODUCTOS + " ("
                 + COL_PROD_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
                 + COL_PROD_NOMBRE + " TEXT NOT NULL, "
                 + COL_PROD_CATEGORIA + " TEXT NOT NULL, "
                 + COL_PROD_PRECIO + " REAL NOT NULL, "
-                + COL_PROD_IMAGEN + " TEXT);";
+                + COL_PROD_IMAGEN + " TEXT);");
 
-        // CREACIÓN DE TABLA INSUMOS
-        String CREATE_TABLE_INSUMOS = "CREATE TABLE " + TABLE_INSUMOS + " ("
+        // INSUMOS
+        db.execSQL("CREATE TABLE " + TABLE_INSUMOS + " ("
                 + COL_INS_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
                 + COL_INS_NOMBRE + " TEXT NOT NULL, "
                 + COL_INS_TIPO + " TEXT NOT NULL, "
                 + COL_INS_UNIDAD + " TEXT NOT NULL, "
                 + COL_INS_STOCK_ACTUAL + " REAL NOT NULL DEFAULT 0.0, "
-                + COL_INS_STOCK_MINIMO + " REAL NOT NULL DEFAULT 0.0);";
+                + COL_INS_STOCK_MINIMO + " REAL NOT NULL DEFAULT 0.0);");
 
-        // CREACIÓN DE TABLA RECETA_INSUMOS
-        String CREATE_TABLE_RECETA = "CREATE TABLE " + TABLE_RECETA_INSUMOS + " ("
+        // RECETA_INSUMOS
+        db.execSQL("CREATE TABLE " + TABLE_RECETA_INSUMOS + " ("
                 + COL_REC_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
                 + COL_REC_PROD_ID + " INTEGER NOT NULL, "
                 + COL_REC_INS_ID + " INTEGER NOT NULL, "
                 + COL_REC_CANTIDAD + " REAL NOT NULL, "
                 + "FOREIGN KEY (" + COL_REC_PROD_ID + ") REFERENCES " + TABLE_PRODUCTOS + "(" + COL_PROD_ID + ") ON DELETE CASCADE, "
-                + "FOREIGN KEY (" + COL_REC_INS_ID + ") REFERENCES " + TABLE_INSUMOS + "(" + COL_INS_ID + ") ON DELETE CASCADE);";
+                + "FOREIGN KEY (" + COL_REC_INS_ID + ") REFERENCES " + TABLE_INSUMOS + "(" + COL_INS_ID + ") ON DELETE CASCADE);");
 
-        // CREACIÓN DE TABLA PEDIDOS
-        String CREATE_TABLE_PEDIDOS = "CREATE TABLE " + TABLE_PEDIDOS + " ("
+        // PEDIDOS
+        db.execSQL("CREATE TABLE " + TABLE_PEDIDOS + " ("
                 + COL_PED_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
                 + COL_PED_CLIENTE + " TEXT NOT NULL, "
                 + COL_PED_TELEFONO + " TEXT, "
@@ -111,37 +124,168 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 + COL_PED_ANTICIPO + " REAL NOT NULL DEFAULT 0.0, "
                 + COL_PED_SALDO + " REAL NOT NULL, "
                 + COL_PED_METODO_PAGO + " TEXT NOT NULL, "
-                + COL_PED_ESTADO + " TEXT NOT NULL DEFAULT 'Activo');";
+                + COL_PED_ESTADO + " TEXT NOT NULL DEFAULT 'Activo');");
 
-        // EJECUTAR DDL
-        db.execSQL(CREATE_TABLE_PRODUCTOS);
-        db.execSQL(CREATE_TABLE_INSUMOS);
-        db.execSQL(CREATE_TABLE_RECETA);
-        db.execSQL(CREATE_TABLE_PEDIDOS);
+        // DETALLE_PEDIDO (NUEVA)
+        db.execSQL("CREATE TABLE " + TABLE_DETALLE_PEDIDO + " ("
+                + COL_DET_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + COL_DET_PED_ID + " INTEGER NOT NULL, "
+                + COL_DET_PROD_ID + " INTEGER NOT NULL, "
+                + COL_DET_CANTIDAD + " INTEGER NOT NULL, "
+                + COL_DET_PRECIO + " REAL NOT NULL, "
+                + COL_DET_SUBTOTAL + " REAL NOT NULL, "
+                + COL_DET_NOTAS + " TEXT, "
+                + "FOREIGN KEY (" + COL_DET_PED_ID + ") REFERENCES " + TABLE_PEDIDOS + "(" + COL_PED_ID + ") ON DELETE CASCADE, "
+                + "FOREIGN KEY (" + COL_DET_PROD_ID + ") REFERENCES " + TABLE_PRODUCTOS + "(" + COL_PROD_ID + ") ON DELETE CASCADE);");
 
-        // PRECARGA INICIAL DE DATOS
         precargarDatosBase(db);
     }
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_RECETA_INSUMOS);
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_PEDIDOS);
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_PRODUCTOS);
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_INSUMOS);
-        onCreate(db);
+        if (oldVersion < 2) {
+            db.execSQL("CREATE TABLE IF NOT EXISTS " + TABLE_DETALLE_PEDIDO + " ("
+                    + COL_DET_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
+                    + COL_DET_PED_ID + " INTEGER NOT NULL, "
+                    + COL_DET_PROD_ID + " INTEGER NOT NULL, "
+                    + COL_DET_CANTIDAD + " INTEGER NOT NULL, "
+                    + COL_DET_PRECIO + " REAL NOT NULL, "
+                    + COL_DET_SUBTOTAL + " REAL NOT NULL, "
+                    + COL_DET_NOTAS + " TEXT, "
+                    + "FOREIGN KEY (" + COL_DET_PED_ID + ") REFERENCES " + TABLE_PEDIDOS + "(" + COL_PED_ID + ") ON DELETE CASCADE, "
+                    + "FOREIGN KEY (" + COL_DET_PROD_ID + ") REFERENCES " + TABLE_PRODUCTOS + "(" + COL_PROD_ID + ") ON DELETE CASCADE);");
+        }
     }
 
-    // PRECARGA DE CATEGORÍAS E INSUMOS BASE [BD-02]
+    // ==================== MÉTODOS DE LECTURA ====================
+
+    public List<Producto> obtenerProductosPorCategoria(String... categorias) {
+        List<Producto> lista = new ArrayList<>();
+        if (categorias == null || categorias.length == 0) return lista;
+
+        SQLiteDatabase db = getReadableDatabase();
+        StringBuilder placeholders = new StringBuilder();
+        for (int i = 0; i < categorias.length; i++) {
+            placeholders.append(i == 0 ? "?" : ", ?");
+        }
+
+        String sql = "SELECT * FROM " + TABLE_PRODUCTOS
+                + " WHERE " + COL_PROD_CATEGORIA + " IN (" + placeholders + ")"
+                + " ORDER BY " + COL_PROD_CATEGORIA + ", " + COL_PROD_NOMBRE;
+
+        Cursor c = db.rawQuery(sql, categorias);
+        if (c.moveToFirst()) {
+            do {
+                lista.add(cursorAProducto(c));
+            } while (c.moveToNext());
+        }
+        c.close();
+        db.close();
+        return lista;
+    }
+
+    public List<Producto> obtenerTodosLosProductos() {
+        List<Producto> lista = new ArrayList<>();
+        SQLiteDatabase db = getReadableDatabase();
+        Cursor c = db.rawQuery("SELECT * FROM " + TABLE_PRODUCTOS + " ORDER BY " + COL_PROD_NOMBRE, null);
+        if (c.moveToFirst()) {
+            do {
+                lista.add(cursorAProducto(c));
+            } while (c.moveToNext());
+        }
+        c.close();
+        db.close();
+        return lista;
+    }
+
+    private Producto cursorAProducto(Cursor c) {
+        return new Producto(
+                c.getInt(c.getColumnIndexOrThrow(COL_PROD_ID)),
+                c.getString(c.getColumnIndexOrThrow(COL_PROD_NOMBRE)),
+                c.getString(c.getColumnIndexOrThrow(COL_PROD_CATEGORIA)),
+                c.getDouble(c.getColumnIndexOrThrow(COL_PROD_PRECIO)),
+                c.getString(c.getColumnIndexOrThrow(COL_PROD_IMAGEN))
+        );
+    }
+
+    // ==================== MÉTODOS DE INSERCIÓN ====================
+
+    public long insertarPedido(ContentValues values) {
+        SQLiteDatabase db = getWritableDatabase();
+        long id = db.insert(TABLE_PEDIDOS, null, values);
+        db.close();
+        return id;
+    }
+
+    public long insertarDetallePedido(int idPedido, int idProducto,
+                                      int cantidad, double precioUnitario,
+                                      double subtotal, String notas) {
+        SQLiteDatabase db = getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put(COL_DET_PED_ID, idPedido);
+        values.put(COL_DET_PROD_ID, idProducto);
+        values.put(COL_DET_CANTIDAD, cantidad);
+        values.put(COL_DET_PRECIO, precioUnitario);
+        values.put(COL_DET_SUBTOTAL, subtotal);
+        values.put(COL_DET_NOTAS, notas);
+        long id = db.insert(TABLE_DETALLE_PEDIDO, null, values);
+        db.close();
+        return id;
+    }
+
+    // ==================== MÉTODOS DE INSUMOS ====================
+
+    public List<int[]> obtenerInsumosDeProducto(int idProducto) {
+        List<int[]> resultado = new ArrayList<>();
+        SQLiteDatabase db = getReadableDatabase();
+        Cursor c = db.rawQuery(
+                "SELECT " + COL_REC_INS_ID + ", " + COL_REC_CANTIDAD
+                        + " FROM " + TABLE_RECETA_INSUMOS
+                        + " WHERE " + COL_REC_PROD_ID + " = ?",
+                new String[]{String.valueOf(idProducto)});
+        if (c.moveToFirst()) {
+            do {
+                int idInsumo = c.getInt(0);
+                double cant = c.getDouble(1);
+                resultado.add(new int[]{idInsumo, (int) cant});
+            } while (c.moveToNext());
+        }
+        c.close();
+        db.close();
+        return resultado;
+    }
+
+    public double obtenerStockInsumo(int idInsumo) {
+        SQLiteDatabase db = getReadableDatabase();
+        Cursor c = db.rawQuery(
+                "SELECT " + COL_INS_STOCK_ACTUAL + " FROM " + TABLE_INSUMOS
+                        + " WHERE " + COL_INS_ID + " = ?",
+                new String[]{String.valueOf(idInsumo)});
+        double stock = -1;
+        if (c.moveToFirst()) stock = c.getDouble(0);
+        c.close();
+        db.close();
+        return stock;
+    }
+
+    public void descontarStock(int idInsumo, double cantidad) {
+        SQLiteDatabase db = getWritableDatabase();
+        db.execSQL("UPDATE " + TABLE_INSUMOS
+                        + " SET " + COL_INS_STOCK_ACTUAL + " = " + COL_INS_STOCK_ACTUAL + " - ?"
+                        + " WHERE " + COL_INS_ID + " = ?",
+                new Object[]{cantidad, idInsumo});
+        db.close();
+    }
+
+    // ==================== PRECARGA DE DATOS BASE ====================
+
     private void precargarDatosBase(SQLiteDatabase db) {
-        // 1. Precargar Insumos iniciales de ejemplo
         insertarInsumoBase(db, "Harina de Trigo", "Ingrediente", "kg", 10.0, 3.0);
         insertarInsumoBase(db, "Azúcar Glass", "Ingrediente", "kg", 5.0, 1.5);
         insertarInsumoBase(db, "Cacao en Polvo", "Ingrediente", "kg", 2.0, 0.5);
         insertarInsumoBase(db, "Caja de Pastel 30x30", "Empaque", "piezas", 25.0, 5.0);
         insertarInsumoBase(db, "Vaso para Frappé 16oz", "Empaque", "piezas", 50.0, 10.0);
 
-        // 2. Precargar Productos de ejemplo para las 7 categorías
         insertarProductoBase(db, "Hamburguesa Clásica", "Comida rápida", 85.0);
         insertarProductoBase(db, "Frappé de Oreo", "Postres", 55.0);
         insertarProductoBase(db, "Pastel de Chocolate", "Pasteles", 350.0);
