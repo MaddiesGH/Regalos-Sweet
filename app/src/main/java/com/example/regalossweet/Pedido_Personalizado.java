@@ -10,14 +10,23 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.text.InputType;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
+
+import com.google.android.material.textfield.TextInputLayout;
+import com.google.android.material.textfield.TextInputEditText;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
@@ -50,6 +59,14 @@ public class Pedido_Personalizado extends Activity {
     private EditText etAnticipoEspecial;
 
     private TextView tvSaldoRestanteEspecial;
+
+    // Contenedor y campos dinámicos de cada categoría
+    private LinearLayout layoutCamposDinamicos;
+    private TextInputLayout tilSaborPan;
+    private TextInputLayout tilRelleno;
+    private TextInputLayout tilTematica;
+    private TextInputLayout tilMensajeDedicatoria;
+    private final Map<String, EditText> camposDinamicos = new LinkedHashMap<>();
 
     private Button btnGuardarPedidoEspecial;
 
@@ -126,6 +143,12 @@ public class Pedido_Personalizado extends Activity {
         // Categoría
         spCategoriaEspecial =
                 findViewById(R.id.spCategoriaEspecial);
+
+        layoutCamposDinamicos = findViewById(R.id.layoutCamposDinamicos);
+        tilSaborPan = findViewById(R.id.tilSaborPan);
+        tilRelleno = findViewById(R.id.tilRelleno);
+        tilTematica = findViewById(R.id.tilTematica);
+        tilMensajeDedicatoria = findViewById(R.id.tilMensajeDedicatoria);
 
         // Personalización
         etSaborPan =
@@ -563,79 +586,156 @@ public class Pedido_Personalizado extends Activity {
     // ACTUALIZAR CAMPOS SEGÚN CATEGORÍA
     // ============================================================
 
-    private void actualizarCamposCategoria(
-            String categoria
-    ) {
+    private void actualizarCamposCategoria(String categoria) {
 
-        if (categoria.equals("Pasteles")) {
+        camposDinamicos.clear();
+        layoutCamposDinamicos.removeAllViews();
 
-            etSaborPan.setHint(
-                    "Sabor de Pan / Base (ej: Vainilla, Chocolate, Red Velvet)"
-            );
+        boolean especial = categoria.equals("Ramos")
+                || categoria.equals("Bocadillos")
+                || categoria.equals("Desayunos")
+                || categoria.equals("Regalos");
 
-            etRelleno.setHint(
-                    "Relleno / Contenido (ej: Nutella con Fresa, Chocolates)"
-            );
+        int visibilidad = especial ? View.GONE : View.VISIBLE;
+        tilSaborPan.setVisibility(visibilidad);
+        tilRelleno.setVisibility(visibilidad);
+        tilTematica.setVisibility(visibilidad);
+        tilMensajeDedicatoria.setVisibility(visibilidad);
+        layoutCamposDinamicos.setVisibility(especial ? View.VISIBLE : View.GONE);
 
-            etTematica.setHint(
-                    "Tema / Tamaño / Porciones"
-            );
+        if (!especial) {
+            etSaborPan.setHint("Sabor de Pan / Base");
+            etRelleno.setHint("Relleno / Contenido");
+            etTematica.setHint("Tema / Tamaño / Características");
+            etMensajeDedicatoria.setHint("Mensaje o Dedicatoria");
+            return;
+        }
 
+        if (categoria.equals("Ramos")) {
+            agregarCampo("tipo_flores", "Tipos de flores", "Ej. rosas, girasoles, tulipanes");
+            agregarCampo("piezas_flores", "Piezas de cada flor", "Ej. rosas: 12, girasoles: 3");
+            agregarCampo("colores", "Colores de flores, envoltura y listón", "Ej. flores rojas, envoltura blanca, listón dorado");
+            agregarCampo("nombre_recibe", "Nombre de quien recibe", "Nombre del destinatario");
+        } else if (categoria.equals("Bocadillos")) {
+            agregarCampo("tipo_bocadillo", "Tipos de bocadillos", "Ej. hamburguesas, cuernitos, sándwiches, hot dogs, pizzas");
+            agregarCampo("piezas", "Cantidad de cada tipo", "Ej. 10 hamburguesas, 8 cuernitos");
+            agregarCampo("nombre_recibe", "Nombre de quien recibe", "Nombre del destinatario");
         } else if (categoria.equals("Desayunos")) {
-
-            etSaborPan.setHint(
-                    "Tipo de desayuno / platillo"
-            );
-
-            etRelleno.setHint(
-                    "Complementos o contenido"
-            );
-
-            etTematica.setHint(
-                    "Tema / Presentación"
-            );
-
+            agregarCampo("incluye_elementos", "Componentes del desayuno", "Plato fuerte, postre, bebida, snack y fruta");
+            agregarCampo("colores_empaque", "Colores de charola/caja y moños", "Describe los colores");
+            agregarCampo("mensaje_nota", "Mensaje o nota (opcional)", "Escribe el mensaje si corresponde");
+            agregarCampo("nombre_recibe", "Nombre de quien recibe", "Nombre del destinatario");
         } else if (categoria.equals("Regalos")) {
+            agregarCampo("tipo_regalo", "Tipo de regalo", "Ej. caja de regalo, peluche, juguete");
+            agregarCampo("colores", "Colores del regalo", "Describe los colores");
+            agregarCampo("tamano_modelo", "Tamaño o modelo", "Ej. peluche mediano, caja grande");
+            agregarCampo("mensaje_nota", "Mensaje o nota (opcional)", "Escribe el mensaje si corresponde");
+            agregarCampo("nombre_recibe", "Nombre de quien recibe", "Nombre del destinatario");
+        }
+    }
 
-            etSaborPan.setHint(
-                    "Tipo de regalo"
-            );
+    private void agregarCampo(String clave, String etiqueta, String ejemplo) {
+        TextInputLayout contenedor = new TextInputLayout(this);
+        contenedor.setHint(etiqueta);
+        contenedor.setBoxBackgroundMode(TextInputLayout.BOX_BACKGROUND_OUTLINE);
 
-            etRelleno.setHint(
-                    "Contenido del regalo"
-            );
+        LinearLayout.LayoutParams parametros = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+        );
+        parametros.bottomMargin = (int) (8 * getResources().getDisplayMetrics().density);
+        contenedor.setLayoutParams(parametros);
 
-            etTematica.setHint(
-                    "Temática / Color / Estilo"
-            );
+        EditText campo = new TextInputEditText(this);
+        campo.setHint(ejemplo);
+        campo.setSingleLine(false);
+        campo.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+        campo.setMinLines(1);
+        contenedor.addView(campo);
+        layoutCamposDinamicos.addView(contenedor);
+        camposDinamicos.put(clave, campo);
+    }
 
-        } else if (categoria.equals("Ramos")) {
+    private String obtenerCampoDinamico(String clave) {
+        EditText campo = camposDinamicos.get(clave);
+        return campo == null ? "" : campo.getText().toString().trim();
+    }
 
-            etSaborPan.setHint(
-                    "Tipo de flores"
-            );
+    private boolean validarCamposCategoria(String categoria) {
+        String[] obligatorios;
 
-            etRelleno.setHint(
-                    "Cantidad / Combinación"
-            );
+        switch (categoria) {
+            case "Ramos":
+                obligatorios = new String[]{"tipo_flores", "piezas_flores", "colores", "nombre_recibe"};
+                break;
+            case "Bocadillos":
+                obligatorios = new String[]{"tipo_bocadillo", "piezas", "nombre_recibe"};
+                break;
+            case "Desayunos":
+                obligatorios = new String[]{"incluye_elementos", "nombre_recibe"};
+                break;
+            case "Regalos":
+                obligatorios = new String[]{"tipo_regalo", "nombre_recibe"};
+                break;
+            default:
+                return true;
+        }
 
-            etTematica.setHint(
-                    "Color / Estilo del ramo"
-            );
+        for (String clave : obligatorios) {
+            if (obtenerCampoDinamico(clave).isEmpty()) {
+                EditText campo = camposDinamicos.get(clave);
+                if (campo != null) {
+                    campo.setError("Este campo es obligatorio");
+                    campo.requestFocus();
+                }
+                Toast.makeText(this, "Completa los detalles obligatorios del pedido", Toast.LENGTH_SHORT).show();
+                return false;
+            }
+        }
+        return true;
+    }
 
-        } else {
+    private boolean guardarDetalleCategoria(SQLiteDatabase db, long idPedido, String categoria) {
+        ContentValues detalle = new ContentValues();
 
-            etSaborPan.setHint(
-                    "Sabor de Pan / Base"
-            );
+        switch (categoria) {
+            case "Ramos":
+                detalle.put(DatabaseHelper.COL_RAMO_PED_ID, idPedido);
+                detalle.put(DatabaseHelper.COL_RAMO_TIPO_FLORES, obtenerCampoDinamico("tipo_flores"));
+                detalle.put(DatabaseHelper.COL_RAMO_PIEZAS, obtenerCampoDinamico("piezas_flores"));
+                detalle.put(DatabaseHelper.COL_RAMO_COLORES, obtenerCampoDinamico("colores"));
+                detalle.put(DatabaseHelper.COL_RAMO_RECIBE, obtenerCampoDinamico("nombre_recibe"));
+                return db.insert(DatabaseHelper.TABLE_PEDIDO_RAMO, null, detalle) != -1;
 
-            etRelleno.setHint(
-                    "Relleno / Contenido"
-            );
+            case "Bocadillos":
+                detalle.put(DatabaseHelper.COL_BOC_PED_ID, idPedido);
+                detalle.put(DatabaseHelper.COL_BOC_TIPO, obtenerCampoDinamico("tipo_bocadillo"));
+                detalle.put(DatabaseHelper.COL_BOC_PIEZAS, obtenerCampoDinamico("piezas"));
+                detalle.put(DatabaseHelper.COL_BOC_RECIBE, obtenerCampoDinamico("nombre_recibe"));
+                return db.insert(DatabaseHelper.TABLE_PEDIDO_BOCADILLO, null, detalle) != -1;
 
-            etTematica.setHint(
-                    "Tema / Tamaño / Características"
-            );
+            case "Desayunos":
+                detalle.put(DatabaseHelper.COL_DES_PED_ID, idPedido);
+                detalle.put(DatabaseHelper.COL_DES_INCLUYE, obtenerCampoDinamico("incluye_elementos"));
+                detalle.put(DatabaseHelper.COL_DES_COLORES, obtenerCampoDinamico("colores_empaque"));
+                detalle.put(DatabaseHelper.COL_DES_MENSAJE, obtenerCampoDinamico("mensaje_nota"));
+                detalle.put(DatabaseHelper.COL_DES_RECIBE, obtenerCampoDinamico("nombre_recibe"));
+                return db.insert(DatabaseHelper.TABLE_PEDIDO_DESAYUNO, null, detalle) != -1;
+
+            case "Regalos":
+                detalle.put(DatabaseHelper.COL_REG_PED_ID, idPedido);
+                detalle.put(DatabaseHelper.COL_REG_COLORES, obtenerCampoDinamico("colores"));
+                detalle.put(DatabaseHelper.COL_REG_MENSAJE, obtenerCampoDinamico("mensaje_nota"));
+                // La tabla actual no tiene una columna tipo_regalo; se guarda junto al tamaño/modelo.
+                String tipo = obtenerCampoDinamico("tipo_regalo");
+                String tamano = obtenerCampoDinamico("tamano_modelo");
+                detalle.put(DatabaseHelper.COL_REG_TAMANO_MODELO,
+                        "Tipo: " + tipo + (tamano.isEmpty() ? "" : "; Tamaño/modelo: " + tamano));
+                detalle.put(DatabaseHelper.COL_REG_RECIBE, obtenerCampoDinamico("nombre_recibe"));
+                return db.insert(DatabaseHelper.TABLE_PEDIDO_REGALO, null, detalle) != -1;
+
+            default:
+                return true;
         }
     }
 
@@ -807,127 +907,123 @@ public class Pedido_Personalizado extends Activity {
             return;
         }
 
-        // --------------------------------------------------------
-        // INSERTAR EN SQLITE
-        // --------------------------------------------------------
-
-        SQLiteDatabase db =
-                databaseHelper.getWritableDatabase();
-
-        ContentValues values =
-                new ContentValues();
-
-        values.put(
-                DatabaseHelper.COL_PED_CLIENTE,
-                cliente
-        );
-
-        values.put(
-                DatabaseHelper.COL_PED_TELEFONO,
-                telefono
-        );
-
-        values.put(
-                DatabaseHelper.COL_PED_DIRECCION,
-                direccion
-        );
-
-        values.put(
-                DatabaseHelper.COL_PED_FECHA,
-                fecha
-        );
-
-        values.put(
-                DatabaseHelper.COL_PED_HORA,
-                hora
-        );
-
-        values.put(
-                DatabaseHelper.COL_PED_CATEGORIA,
-                categoria
-        );
-
-        values.put(
-                DatabaseHelper.COL_PED_SABOR_PAN,
-                sabor
-        );
-
-        values.put(
-                DatabaseHelper.COL_PED_RELLENO,
-                relleno
-        );
-
-        values.put(
-                DatabaseHelper.COL_PED_TEMATICA,
-                tematica
-        );
-
-        values.put(
-                DatabaseHelper.COL_PED_MENSAJE,
-                mensaje
-        );
-
-        values.put(
-                DatabaseHelper.COL_PED_IMAGEN_REF,
-                imagenReferenciaUri
-        );
-
-        values.put(
-                DatabaseHelper.COL_PED_TOTAL,
-                total
-        );
-
-        values.put(
-                DatabaseHelper.COL_PED_ANTICIPO,
-                anticipo
-        );
-
-        values.put(
-                DatabaseHelper.COL_PED_SALDO,
-                saldo
-        );
-
-        values.put(
-                DatabaseHelper.COL_PED_METODO_PAGO,
-                metodoPago
-        );
-
-        values.put(
-                DatabaseHelper.COL_PED_ESTADO,
-                "Activo"
-        );
-
-        long resultado =
-                db.insert(
-                        DatabaseHelper.TABLE_PEDIDOS,
-                        null,
-                        values
-                );
-
-        // --------------------------------------------------------
-        // RESULTADO
-        // --------------------------------------------------------
-
-        if (resultado != -1) {
-
-            Toast.makeText(
-                    this,
-                    "Pedido especial guardado correctamente",
-                    Toast.LENGTH_LONG
-            ).show();
-
-            limpiarFormulario();
-
-        } else {
-
-            Toast.makeText(
-                    this,
-                    "Error al guardar el pedido",
-                    Toast.LENGTH_LONG
-            ).show();
+        if (!validarCamposCategoria(categoria)) {
+            return;
         }
 
-        db.close();
+        // --------------------------------------------------------
+        // INSERTAR PEDIDO Y DETALLE EN UNA TRANSACCIÓN
+        // --------------------------------------------------------
+
+        SQLiteDatabase db = databaseHelper.getWritableDatabase();
+        long resultado = -1;
+        boolean guardadoCompleto = false;
+        db.beginTransaction();
+        try {
+
+            ContentValues values =
+                    new ContentValues();
+
+            values.put(
+                    DatabaseHelper.COL_PED_CLIENTE,
+                    cliente
+            );
+
+            values.put(
+                    DatabaseHelper.COL_PED_TELEFONO,
+                    telefono
+            );
+
+            values.put(
+                    DatabaseHelper.COL_PED_DIRECCION,
+                    direccion
+            );
+
+            values.put(
+                    DatabaseHelper.COL_PED_FECHA,
+                    fecha
+            );
+
+            values.put(
+                    DatabaseHelper.COL_PED_HORA,
+                    hora
+            );
+
+            values.put(
+                    DatabaseHelper.COL_PED_CATEGORIA,
+                    categoria
+            );
+
+            values.put(
+                    DatabaseHelper.COL_PED_SABOR_PAN,
+                    sabor
+            );
+
+            values.put(
+                    DatabaseHelper.COL_PED_RELLENO,
+                    relleno
+            );
+
+            values.put(
+                    DatabaseHelper.COL_PED_TEMATICA,
+                    tematica
+            );
+
+            values.put(
+                    DatabaseHelper.COL_PED_MENSAJE,
+                    mensaje
+            );
+
+            values.put(
+                    DatabaseHelper.COL_PED_IMAGEN_REF,
+                    imagenReferenciaUri
+            );
+
+            values.put(
+                    DatabaseHelper.COL_PED_TOTAL,
+                    total
+            );
+
+            values.put(
+                    DatabaseHelper.COL_PED_ANTICIPO,
+                    anticipo
+            );
+
+            values.put(
+                    DatabaseHelper.COL_PED_SALDO,
+                    saldo
+            );
+
+            values.put(
+                    DatabaseHelper.COL_PED_METODO_PAGO,
+                    metodoPago
+            );
+
+            values.put(
+                    DatabaseHelper.COL_PED_ESTADO,
+                    "Activo"
+            );
+
+            resultado = db.insert(DatabaseHelper.TABLE_PEDIDOS, null, values);
+
+            if (resultado != -1 && guardarDetalleCategoria(db, resultado, categoria)) {
+                db.setTransactionSuccessful();
+                guardadoCompleto = true;
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        } finally {
+            db.endTransaction();
+            db.close();
+        }
+
+        if (guardadoCompleto) {
+            Toast.makeText(this, "Pedido especial guardado correctamente", Toast.LENGTH_LONG).show();
+            limpiarFormulario();
+        } else {
+            Toast.makeText(this, "No se pudo guardar el pedido y sus detalles", Toast.LENGTH_LONG).show();
+        }
     }
 
     // ============================================================
@@ -959,5 +1055,10 @@ public class Pedido_Personalizado extends Activity {
         tvSaldoRestanteEspecial.setText(
                 "$0.00"
         );
+
+        // Reiniciar los campos dinámicos de la categoría actual.
+        String categoriaActual = spCategoriaEspecial.getSelectedItem() == null
+                ? "Pasteles" : spCategoriaEspecial.getSelectedItem().toString();
+        actualizarCamposCategoria(categoriaActual);
     }
 }
