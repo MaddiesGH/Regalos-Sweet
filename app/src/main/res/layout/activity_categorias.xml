@@ -6,7 +6,7 @@
     android:layout_height="match_parent"
     android:background="#FFF0F5"
     android:fillViewport="true"
-    tools:context=".CategoriasActivity">
+    tools:context=".Categorias">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -464,6 +464,7 @@
                         android:text="Tipo de flor, cantidad, colores de envoltura"
                         android:textColor="#777777"
                         android:textSize="12sp" />
+
                 </LinearLayout>
 
                 <TextView

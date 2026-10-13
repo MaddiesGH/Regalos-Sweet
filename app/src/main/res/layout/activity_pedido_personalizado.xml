@@ -6,7 +6,7 @@
     android:layout_height="match_parent"
     android:background="#FFF0F5"
     android:fillViewport="true"
-    tools:context=".PedidoPersonalizadoActivity">
+    tools:context=".Pedido_Personalizado">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -19,7 +19,7 @@
             android:id="@+id/tvTituloPedidoEspecial"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="🎨 Pedido Especial"
+            android:text="💌 Pedido Especial"
             android:textColor="#8B263E"
             android:textSize="22sp"
             android:textStyle="bold" />
@@ -29,7 +29,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="Personalización detallada para Pasteles, Desayunos, Regalos y Ramos."
+            android:text="Personalización detallada para Pasteles, Desayunos, Regalos, Bocadillo y Ramos."
             android:textColor="#666666"
             android:textSize="14sp" />
 
@@ -69,6 +69,7 @@
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etNombreClienteEspecial"
                         android:layout_width="match_parent"
+                        android:textColor="@android:color/darker_gray"
                         android:layout_height="wrap_content"
                         android:inputType="textPersonName" />
                 </com.google.android.material.textfield.TextInputLayout>
@@ -83,6 +84,7 @@
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etTelefonoClienteEspecial"
+                        android:textColor="@android:color/darker_gray"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:inputType="phone" />
@@ -99,6 +101,7 @@
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etDireccionEntregaEspecial"
                         android:layout_width="match_parent"
+                        android:textColor="@android:color/darker_gray"
                         android:layout_height="wrap_content"
                         android:inputType="textPostalAddress" />
                 </com.google.android.material.textfield.TextInputLayout>
@@ -120,6 +123,7 @@
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/etFechaEntregaEspecial"
                             android:layout_width="match_parent"
+                            android:textColor="@android:color/darker_gray"
                             android:layout_height="wrap_content"
                             android:focusable="false"
                             android:inputType="date" />
@@ -135,6 +139,7 @@
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/etHoraEntregaEspecial"
+                            android:textColor="@android:color/darker_gray"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:focusable="false"
@@ -182,61 +187,82 @@
                     android:layout_width="match_parent"
                     android:layout_height="48dp"
                     android:layout_marginTop="4dp"
+                    android:background="@drawable/bg_card_sweet"
+                    android:textColor="@android:color/black"
                     android:layout_marginBottom="8dp"
-                    android:background="@android:drawable/btn_dropdown" />
+                     />
+
+                <!-- Campos específicos de la categoría seleccionada -->
+                <LinearLayout
+                    android:id="@+id/layoutCamposDinamicos"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone" />
 
                 <!-- Sabor de Pan / Base -->
                 <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/tilSaborPan"
                     style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="8dp"
-                    android:hint="Sabor de Pan / Base (ej: Vainilla, Chocolate, Red Velvet)">
+                    android:hint="Sabor de Pan / Base (ej: Vainilla, Chocolate, Red Velvet)"
+                    android:textColor="@android:color/darker_gray">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etSaborPan"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:inputType="text" />
+                        android:inputType="text"
+                        android:textColor="@android:color/darker_gray" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <!-- Relleno / Contenido -->
                 <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/tilRelleno"
                     style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="8dp"
-                    android:hint="Relleno / Contenido (ej: Nutella con Fresa, Chocolates)">
+                    android:hint="Relleno / Contenido (ej: Nutella con Fresa, Chocolates)"
+                    android:textColor="@android:color/darker_gray">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etRelleno"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:inputType="text" />
+                        android:inputType="text"
+                        android:textColor="@android:color/darker_gray" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <!-- Temática / Estilo / Tamaño -->
                 <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/tilTematica"
                     style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="8dp"
-                    android:hint="Tema / Tamaño / Porciones (ej: 20 personas, Flores amarillas)">
+                    android:hint="Tema / Tamaño / Porciones (ej: 20 personas, Flores amarillas)"
+                    android:textColor="@android:color/darker_gray">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etTematica"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:inputType="text" />
+                        android:inputType="text"
+                        android:textColor="@android:color/darker_gray" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <!-- Mensaje Dedicatorio o Leyenda -->
                 <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/tilMensajeDedicatoria"
                     style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="12dp"
-                    android:hint="Mensaje o Leyenda en Tarjeta/Pastel">
+                    android:hint="Mensaje o Leyenda en Tarjeta/Pastel"
+                    android:textColor="@android:color/darker_gray">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etMensajeDedicatoria"
@@ -244,7 +270,8 @@
                         android:layout_height="wrap_content"
                         android:gravity="top"
                         android:inputType="textMultiLine"
-                        android:lines="2" />
+                        android:lines="2"
+                        android:textColor="@android:color/darker_gray" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <!-- SECCIÓN PARA SUBIR / VISUALIZAR FOTO DE REFERENCIA -->
