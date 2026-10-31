@@ -66,8 +66,7 @@
                         android:id="@+id/cvAgenda"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:focusedMonthDateColor="#8B263E"
-                        android:weekSeparatorLineColor="#EEEEEE" />
+                       />
 
                 </LinearLayout>
             </androidx.cardview.widget.CardView>

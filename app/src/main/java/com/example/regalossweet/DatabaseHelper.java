@@ -12,7 +12,7 @@ import java.util.List;
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "negocio_pedidos.db";
-    private static final int DATABASE_VERSION = 2;
+    private static final int DATABASE_VERSION = 3; // Actualizado a la versión 3 para incluir tablas especiales
 
     // ==================== TABLA PRODUCTOS ====================
     public static final String TABLE_PRODUCTOS = "Productos";
@@ -58,7 +58,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     public static final String COL_PED_METODO_PAGO = "metodo_pago";
     public static final String COL_PED_ESTADO = "estado";
 
-    // ==================== TABLA DETALLE_PEDIDO (NUEVA) ====================
+    // ==================== TABLA DETALLE_PEDIDO ====================
     public static final String TABLE_DETALLE_PEDIDO = "Detalle_Pedido";
     public static final String COL_DET_ID = "id_detalle";
     public static final String COL_DET_PED_ID = "id_pedido";
@@ -67,6 +67,38 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     public static final String COL_DET_PRECIO = "precio_unitario";
     public static final String COL_DET_SUBTOTAL = "subtotal";
     public static final String COL_DET_NOTAS = "notas";
+
+    // ==================== NUEVAS TABLAS DE PEDIDOS ESPECIALES ====================
+    public static final String TABLE_PEDIDO_RAMO = "Pedido_Ramo";
+    public static final String COL_RAMO_ID = "id_ramo";
+    public static final String COL_RAMO_PED_ID = "id_pedido";
+    public static final String COL_RAMO_TIPO_FLORES = "tipo_flores";
+    public static final String COL_RAMO_PIEZAS = "piezas_flores";
+    public static final String COL_RAMO_COLORES = "colores";
+    public static final String COL_RAMO_RECIBE = "nombre_recibe";
+
+    public static final String TABLE_PEDIDO_BOCADILLO = "Pedido_Bocadillo";
+    public static final String COL_BOC_ID = "id_bocadillo";
+    public static final String COL_BOC_PED_ID = "id_pedido";
+    public static final String COL_BOC_TIPO = "tipo_bocadillo";
+    public static final String COL_BOC_PIEZAS = "piezas";
+    public static final String COL_BOC_RECIBE = "nombre_recibe";
+
+    public static final String TABLE_PEDIDO_DESAYUNO = "Pedido_Desayuno";
+    public static final String COL_DES_ID = "id_desayuno";
+    public static final String COL_DES_PED_ID = "id_pedido";
+    public static final String COL_DES_INCLUYE = "incluye_elementos";
+    public static final String COL_DES_COLORES = "colores_empaque";
+    public static final String COL_DES_MENSAJE = "mensaje_nota";
+    public static final String COL_DES_RECIBE = "nombre_recibe";
+
+    public static final String TABLE_PEDIDO_REGALO = "Pedido_Regalo";
+    public static final String COL_REG_ID = "id_regalo";
+    public static final String COL_REG_PED_ID = "id_pedido";
+    public static final String COL_REG_COLORES = "colores";
+    public static final String COL_REG_MENSAJE = "mensaje_nota";
+    public static final String COL_REG_TAMANO_MODELO = "tamano_modelo";
+    public static final String COL_REG_RECIBE = "nombre_recibe";
 
     public DatabaseHelper(Context context) {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
@@ -126,7 +158,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 + COL_PED_METODO_PAGO + " TEXT NOT NULL, "
                 + COL_PED_ESTADO + " TEXT NOT NULL DEFAULT 'Activo');");
 
-        // DETALLE_PEDIDO (NUEVA)
+        // DETALLE_PEDIDO
         db.execSQL("CREATE TABLE " + TABLE_DETALLE_PEDIDO + " ("
                 + COL_DET_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
                 + COL_DET_PED_ID + " INTEGER NOT NULL, "
@@ -137,6 +169,45 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 + COL_DET_NOTAS + " TEXT, "
                 + "FOREIGN KEY (" + COL_DET_PED_ID + ") REFERENCES " + TABLE_PEDIDOS + "(" + COL_PED_ID + ") ON DELETE CASCADE, "
                 + "FOREIGN KEY (" + COL_DET_PROD_ID + ") REFERENCES " + TABLE_PRODUCTOS + "(" + COL_PROD_ID + ") ON DELETE CASCADE);");
+
+        // PEDIDO RAMO
+        db.execSQL("CREATE TABLE " + TABLE_PEDIDO_RAMO + " ("
+                + COL_RAMO_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + COL_RAMO_PED_ID + " INTEGER NOT NULL, "
+                + COL_RAMO_TIPO_FLORES + " TEXT NOT NULL, "
+                + COL_RAMO_PIEZAS + " TEXT NOT NULL, "
+                + COL_RAMO_COLORES + " TEXT NOT NULL, "
+                + COL_RAMO_RECIBE + " TEXT, "
+                + "FOREIGN KEY (" + COL_RAMO_PED_ID + ") REFERENCES " + TABLE_PEDIDOS + "(" + COL_PED_ID + ") ON DELETE CASCADE);");
+
+        // PEDIDO BOCADILLO
+        db.execSQL("CREATE TABLE " + TABLE_PEDIDO_BOCADILLO + " ("
+                + COL_BOC_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + COL_BOC_PED_ID + " INTEGER NOT NULL, "
+                + COL_BOC_TIPO + " TEXT NOT NULL, "
+                + COL_BOC_PIEZAS + " TEXT NOT NULL, "
+                + COL_BOC_RECIBE + " TEXT, "
+                + "FOREIGN KEY (" + COL_BOC_PED_ID + ") REFERENCES " + TABLE_PEDIDOS + "(" + COL_PED_ID + ") ON DELETE CASCADE);");
+
+        // PEDIDO DESAYUNO
+        db.execSQL("CREATE TABLE " + TABLE_PEDIDO_DESAYUNO + " ("
+                + COL_DES_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + COL_DES_PED_ID + " INTEGER NOT NULL, "
+                + COL_DES_INCLUYE + " TEXT NOT NULL, "
+                + COL_DES_COLORES + " TEXT, "
+                + COL_DES_MENSAJE + " TEXT, "
+                + COL_DES_RECIBE + " TEXT, "
+                + "FOREIGN KEY (" + COL_DES_PED_ID + ") REFERENCES " + TABLE_PEDIDOS + "(" + COL_PED_ID + ") ON DELETE CASCADE);");
+
+        // PEDIDO REGALO
+        db.execSQL("CREATE TABLE " + TABLE_PEDIDO_REGALO + " ("
+                + COL_REG_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + COL_REG_PED_ID + " INTEGER NOT NULL, "
+                + COL_REG_COLORES + " TEXT, "
+                + COL_REG_MENSAJE + " TEXT, "
+                + COL_REG_TAMANO_MODELO + " TEXT, "
+                + COL_REG_RECIBE + " TEXT, "
+                + "FOREIGN KEY (" + COL_REG_PED_ID + ") REFERENCES " + TABLE_PEDIDOS + "(" + COL_PED_ID + ") ON DELETE CASCADE);");
 
         precargarDatosBase(db);
     }
@@ -154,6 +225,43 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                     + COL_DET_NOTAS + " TEXT, "
                     + "FOREIGN KEY (" + COL_DET_PED_ID + ") REFERENCES " + TABLE_PEDIDOS + "(" + COL_PED_ID + ") ON DELETE CASCADE, "
                     + "FOREIGN KEY (" + COL_DET_PROD_ID + ") REFERENCES " + TABLE_PRODUCTOS + "(" + COL_PROD_ID + ") ON DELETE CASCADE);");
+        }
+
+        if (oldVersion < 3) {
+            db.execSQL("CREATE TABLE IF NOT EXISTS " + TABLE_PEDIDO_RAMO + " ("
+                    + COL_RAMO_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
+                    + COL_RAMO_PED_ID + " INTEGER NOT NULL, "
+                    + COL_RAMO_TIPO_FLORES + " TEXT NOT NULL, "
+                    + COL_RAMO_PIEZAS + " TEXT NOT NULL, "
+                    + COL_RAMO_COLORES + " TEXT NOT NULL, "
+                    + COL_RAMO_RECIBE + " TEXT, "
+                    + "FOREIGN KEY (" + COL_RAMO_PED_ID + ") REFERENCES " + TABLE_PEDIDOS + "(" + COL_PED_ID + ") ON DELETE CASCADE);");
+
+            db.execSQL("CREATE TABLE IF NOT EXISTS " + TABLE_PEDIDO_BOCADILLO + " ("
+                    + COL_BOC_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
+                    + COL_BOC_PED_ID + " INTEGER NOT NULL, "
+                    + COL_BOC_TIPO + " TEXT NOT NULL, "
+                    + COL_BOC_PIEZAS + " TEXT NOT NULL, "
+                    + COL_BOC_RECIBE + " TEXT, "
+                    + "FOREIGN KEY (" + COL_BOC_PED_ID + ") REFERENCES " + TABLE_PEDIDOS + "(" + COL_PED_ID + ") ON DELETE CASCADE);");
+
+            db.execSQL("CREATE TABLE IF NOT EXISTS " + TABLE_PEDIDO_DESAYUNO + " ("
+                    + COL_DES_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
+                    + COL_DES_PED_ID + " INTEGER NOT NULL, "
+                    + COL_DES_INCLUYE + " TEXT NOT NULL, "
+                    + COL_DES_COLORES + " TEXT, "
+                    + COL_DES_MENSAJE + " TEXT, "
+                    + COL_DES_RECIBE + " TEXT, "
+                    + "FOREIGN KEY (" + COL_DES_PED_ID + ") REFERENCES " + TABLE_PEDIDOS + "(" + COL_PED_ID + ") ON DELETE CASCADE);");
+
+            db.execSQL("CREATE TABLE IF NOT EXISTS " + TABLE_PEDIDO_REGALO + " ("
+                    + COL_REG_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
+                    + COL_REG_PED_ID + " INTEGER NOT NULL, "
+                    + COL_REG_COLORES + " TEXT, "
+                    + COL_REG_MENSAJE + " TEXT, "
+                    + COL_REG_TAMANO_MODELO + " TEXT, "
+                    + COL_REG_RECIBE + " TEXT, "
+                    + "FOREIGN KEY (" + COL_REG_PED_ID + ") REFERENCES " + TABLE_PEDIDOS + "(" + COL_PED_ID + ") ON DELETE CASCADE);");
         }
     }
 

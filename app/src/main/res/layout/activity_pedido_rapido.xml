@@ -67,6 +67,7 @@
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etNombreCliente"
+                        android:textColor="@android:color/darker_gray"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:inputType="textPersonName" />
@@ -81,6 +82,7 @@
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etTelefonoCliente"
+                        android:textColor="@android:color/darker_gray"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:inputType="phone" />
@@ -95,6 +97,7 @@
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etDireccionEntrega"
+                        android:textColor="@android:color/darker_gray"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:inputType="textPostalAddress" />
@@ -116,6 +119,7 @@
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/etFechaEntrega"
                             android:layout_width="match_parent"
+                            android:textColor="@android:color/darker_gray"
                             android:layout_height="wrap_content"
                             android:focusable="false"
                             android:inputType="date" />
@@ -124,6 +128,7 @@
                     <com.google.android.material.textfield.TextInputLayout
                         style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                         android:layout_width="0dp"
+                        android:textColor="@android:color/darker_gray"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="4dp"
                         android:layout_weight="1"
@@ -131,6 +136,7 @@
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/etHoraEntrega"
+                            android:textColor="@android:color/darker_gray"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:focusable="false"
@@ -167,6 +173,7 @@
 
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/rvProductos"
+                    android:textColor="@android:color/black"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:nestedScrollingEnabled="false" />
@@ -184,10 +191,11 @@
                     style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="Notas (Ej: entregar a las 3pm, sin cebolla en general...)">
+                    android:hint="Notas (Ej: sin cebolla en general...)">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etNotasGenerales"
+                        android:textColor="@android:color/darker_gray"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:gravity="top"
@@ -235,7 +243,8 @@
                     android:layout_height="48dp"
                     android:layout_marginTop="4dp"
                     android:layout_marginBottom="12dp"
-                    android:background="@android:drawable/btn_dropdown" />
+                    android:background="@drawable/bg_card_sweet"
+                    android:paddingHorizontal="8dp" />
 
                 <com.google.android.material.textfield.TextInputLayout
                     style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
@@ -245,6 +254,7 @@
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etAnticipo"
+                        android:textColor="@android:color/darker_gray"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:inputType="numberDecimal" />
