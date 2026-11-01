@@ -1020,6 +1020,7 @@ public class Pedido_Personalizado extends Activity {
 
         if (guardadoCompleto) {
             Toast.makeText(this, "Pedido especial guardado correctamente", Toast.LENGTH_LONG).show();
+            ProgramadorNotificaciones.programarAlarma(this, cliente, fecha, hora);
             limpiarFormulario();
         } else {
             Toast.makeText(this, "No se pudo guardar el pedido y sus detalles", Toast.LENGTH_LONG).show();
