@@ -40,6 +40,9 @@ public class MainActivity extends AppCompatActivity {
     // Base de datos
     private DatabaseHelper dbHelper;
 
+    //Menú CRUD
+    private TextView btnMenuHeader;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -89,6 +92,9 @@ public class MainActivity extends AppCompatActivity {
         tvDeliveryTime2 = findViewById(R.id.tvDeliveryTime2);
         tvDeliveryDetails2 = findViewById(R.id.tvDeliveryDetails2);
         btnEntregado2 = findViewById(R.id.btnEntregado2);
+
+        // Menú CRUD
+        btnMenuHeader = findViewById(R.id.btnMenuHeader);
     }
 
     private void configurarNavegacion() {
@@ -106,6 +112,15 @@ public class MainActivity extends AppCompatActivity {
             Intent intent = new Intent(MainActivity.this, Inventario_Almacen.class);
             startActivity(intent);
         };
+
+        View.OnClickListener abrirCatalogoMenu = v -> {
+            Intent intent = new Intent(MainActivity.this, Catologo.class);
+            startActivity(intent);
+        };
+
+        if (btnMenuHeader != null) {
+            btnMenuHeader.setOnClickListener(abrirCatalogoMenu);
+        }
 
         if (btnNuevoPedidoFlotante != null) {
             btnNuevoPedidoFlotante.setOnClickListener(abrirNuevoPedidoListener);

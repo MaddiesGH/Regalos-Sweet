@@ -71,6 +71,7 @@
 
                 <!-- Botón Menú -->
                 <TextView
+                    android:id="@+id/btnMenuHeader"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:background="@drawable/bg_pill_sweet_outline"

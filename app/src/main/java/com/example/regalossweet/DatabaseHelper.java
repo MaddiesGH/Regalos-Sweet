@@ -341,6 +341,41 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return id;
     }
 
+    // ==================== MÉTODOS CRUD PARA EL GESTOR DEL MENÚ ====================
+
+    public boolean insertarProducto(String nombre, String categoria, double precio) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put(COL_PROD_NOMBRE, nombre);
+        values.put(COL_PROD_CATEGORIA, categoria);
+        values.put(COL_PROD_PRECIO, precio);
+        values.put(COL_PROD_IMAGEN, "");
+
+        long id = db.insert(TABLE_PRODUCTOS, null, values);
+        db.close();
+        return id != -1;
+    }
+
+    public boolean actualizarProducto(int id, String nombre, String categoria, double precio) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put(COL_PROD_NOMBRE, nombre);
+        values.put(COL_PROD_CATEGORIA, categoria);
+        values.put(COL_PROD_PRECIO, precio);
+
+        int filas = db.update(TABLE_PRODUCTOS, values, COL_PROD_ID + " = ?", new String[]{String.valueOf(id)});
+        db.close();
+        return filas > 0;
+    }
+
+    public boolean eliminarProducto(int id) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        int filas = db.delete(TABLE_PRODUCTOS, COL_PROD_ID + " = ?", new String[]{String.valueOf(id)});
+        db.close();
+        return filas > 0;
+    }
+
+
     // ==================== MÉTODOS DE INSUMOS ====================
 
     public List<int[]> obtenerInsumosDeProducto(int idProducto) {
