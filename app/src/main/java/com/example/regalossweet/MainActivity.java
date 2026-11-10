@@ -18,6 +18,7 @@ import java.util.Locale;
 
 public class MainActivity extends AppCompatActivity {
 
+
     // Vistas del Header
     private TextView tvHeaderTitle, tvHeaderDate;
 
@@ -62,6 +63,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void inicializarVistas() {
+        cardRecetario = findViewById(R.id.cardRecetario);
         // Header
         tvHeaderTitle = findViewById(R.id.tvHeaderTitle);
         tvHeaderDate = findViewById(R.id.tvHeaderDate);
@@ -95,6 +97,8 @@ public class MainActivity extends AppCompatActivity {
 
         // Menú CRUD
         btnMenuHeader = findViewById(R.id.btnMenuHeader);
+
+        cardRecetario = findViewById(R.id.cardRecetario);
     }
 
     private void configurarNavegacion() {
@@ -117,6 +121,17 @@ public class MainActivity extends AppCompatActivity {
             Intent intent = new Intent(MainActivity.this, Catologo.class);
             startActivity(intent);
         };
+
+        View.OnClickListener abrirRecetario = v -> {
+            Intent intent = new Intent(MainActivity.this, Recetario.class);
+            startActivity(intent);
+        };
+
+
+
+        if (cardRecetario != null) {
+            cardRecetario.setOnClickListener(abrirRecetario);
+        }
 
         if (btnMenuHeader != null) {
             btnMenuHeader.setOnClickListener(abrirCatalogoMenu);

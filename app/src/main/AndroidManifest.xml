@@ -6,6 +6,7 @@
     <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
 
+
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -42,6 +43,11 @@
         <activity
             android:name=".Pedido_Rapido"
             android:exported="false" />
+
+        <activity
+            android:name=".AsignarInsumosActivity"
+            android:exported="false" />
+
         <activity
             android:name=".Categorias"
             android:exported="false"
@@ -50,6 +56,8 @@
         <activity
             android:name=".MainActivity"
             android:exported="true">
+
+
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 

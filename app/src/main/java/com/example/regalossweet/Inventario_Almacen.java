@@ -60,7 +60,6 @@ public class Inventario_Almacen extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        // Recarga cada vez que se vuelve a la pantalla (el stock pudo cambiar tras un pedido)
         adapter.setInsumos(consultarInsumos());
         String filtro = etBuscar.getText() != null ? etBuscar.getText().toString() : "";
         adapter.filtrar(filtro);
@@ -72,7 +71,6 @@ public class Inventario_Almacen extends AppCompatActivity {
         dbHelper.close();
     }
 
-    /** Lee la tabla Insumos; los de stock crítico (actual <= mínimo) aparecen primero. */
     private List<Insumo> consultarInsumos() {
         List<Insumo> lista = new ArrayList<>();
         SQLiteDatabase db = dbHelper.getReadableDatabase();
@@ -98,8 +96,6 @@ public class Inventario_Almacen extends AppCompatActivity {
         return lista;
     }
 
-
-    /** Insumo que necesita el pedido: cuánto requiere vs. cuánto hay en el almacén. */
     static class Requerimiento {
         final String nombre;
         final String unidad;
@@ -112,20 +108,17 @@ public class Inventario_Almacen extends AppCompatActivity {
             this.disponible = disponible;
         }
 
-        double getFaltante() { return requerido - disponible; }
+        double getFaltante() {
+            return requerido - disponible;
+        }
     }
 
-    /**
-     * Consulta Receta_Insumos (unida con Insumos) y suma lo que necesita TODO el pedido
-     * por insumo. Si dos productos usan la misma harina, se acumula.
-     */
     private static Map<Integer, Requerimiento> calcularRequerimientos(
             SQLiteDatabase db, Map<Integer, Integer> pedido) {
 
         Map<Integer, Requerimiento> requeridos = new LinkedHashMap<>();
         if (pedido == null || pedido.isEmpty()) return requeridos;
 
-        // IN (?, ?, ?) con un "?" por cada producto del pedido
         StringBuilder marcas = new StringBuilder();
         String[] args = new String[pedido.size()];
         int n = 0;
@@ -150,7 +143,7 @@ public class Inventario_Almacen extends AppCompatActivity {
             while (c.moveToNext()) {
                 int idProducto = c.getInt(0);
                 int idInsumo = c.getInt(1);
-                double porUnidad = c.getDouble(2);      // cantidad de insumo por 1 producto
+                double porUnidad = c.getDouble(2);
                 Integer cantidadPedida = pedido.get(idProducto);
                 if (cantidadPedida == null) continue;
 
@@ -167,14 +160,6 @@ public class Inventario_Almacen extends AppCompatActivity {
         return requeridos;
     }
 
-    /**
-     * Valida el pedido contra el inventario.
-     *
-     * @param activity   Activity que está guardando el pedido (necesaria para el diálogo)
-     * @param pedido     mapa id_producto -> cantidad pedida
-     * @return true si hay stock suficiente (se puede guardar); false si falta algo.
-     *         En ese caso ya mostró el diálogo y el pedido debe detenerse.
-     */
     public static boolean hayStockSuficiente(Context activity, DatabaseHelper dbHelper,
                                              Map<Integer, Integer> pedido) {
         List<Requerimiento> faltantes = new ArrayList<>();
@@ -192,7 +177,7 @@ public class Inventario_Almacen extends AppCompatActivity {
     private static void mostrarDialogoStockInsuficiente(Context activity, List<Requerimiento> faltantes) {
         StringBuilder sb = new StringBuilder("No se puede registrar el pedido. Faltan insumos:\n");
         for (Requerimiento f : faltantes) {
-            sb.append("\n• ").append(f.nombre)
+            sb.append("\n").append(f.nombre)
                     .append("\n   Necesario: ").append(formatearCantidad(f.requerido)).append(" ").append(f.unidad)
                     .append("\n   Disponible: ").append(formatearCantidad(f.disponible)).append(" ").append(f.unidad)
                     .append("\n   Faltan: ").append(formatearCantidad(f.getFaltante())).append(" ").append(f.unidad)
@@ -206,10 +191,6 @@ public class Inventario_Almacen extends AppCompatActivity {
                 .show();
     }
 
-    /**
-     * (Opcional) Descuenta del inventario lo que consume el pedido. Llamar DENTRO de la
-     * transacción de guardado, con la misma "db" abierta con getWritableDatabase().
-     */
     public static void descontarStock(SQLiteDatabase db, Map<Integer, Integer> pedido) {
         for (Map.Entry<Integer, Requerimiento> e : calcularRequerimientos(db, pedido).entrySet()) {
             db.execSQL("UPDATE " + DatabaseHelper.TABLE_INSUMOS
@@ -227,9 +208,6 @@ public class Inventario_Almacen extends AppCompatActivity {
         return String.format(Locale.getDefault(), "%.2f", v);
     }
 
-    // ====================================================================================== //
-    //  MODELO: un insumo del almacén
-    // ====================================================================================== //
     static class Insumo {
         private final int id;
         private final String nombre;
@@ -255,7 +233,6 @@ public class Inventario_Almacen extends AppCompatActivity {
         double getStockActual() { return stockActual; }
         double getStockMinimo() { return stockMinimo; }
 
-        /** Stock crítico: la existencia es igual o menor al mínimo. */
         boolean esCritico() { return stockActual <= stockMinimo; }
     }
 
@@ -264,13 +241,11 @@ public class Inventario_Almacen extends AppCompatActivity {
         private final List<Insumo> todos = new ArrayList<>();
         private final List<Insumo> visibles = new ArrayList<>();
 
-        /** Reemplaza la lista completa. Después llama a filtrar(...) para refrescar la vista. */
         void setInsumos(List<Insumo> nuevos) {
             todos.clear();
             todos.addAll(nuevos);
         }
 
-        /** Filtra por nombre o tipo, sin distinguir mayúsculas. */
         void filtrar(String texto) {
             String q = texto == null ? "" : texto.trim().toLowerCase(Locale.getDefault());
             visibles.clear();
@@ -303,7 +278,6 @@ public class Inventario_Almacen extends AppCompatActivity {
             h.tvStockActual.setText(formatear(i.getStockActual()));
             h.tvUnidad.setText(i.getUnidad());
 
-            // Alerta roja solo si el stock es crítico
             boolean critico = i.esCritico();
             h.tvAlerta.setVisibility(critico ? View.VISIBLE : View.GONE);
             h.tvStockActual.setTextColor(Color.parseColor(critico ? "#D32F2F" : "#2E7D32"));
