@@ -411,6 +411,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return stock;
     }
 
+
     public void descontarStock(int idInsumo, double cantidad) {
         SQLiteDatabase db = getWritableDatabase();
         db.execSQL("UPDATE " + TABLE_INSUMOS
@@ -418,6 +419,52 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                         + " WHERE " + COL_INS_ID + " = ?",
                 new Object[]{cantidad, idInsumo});
         db.close();
+    }
+
+// ==================== MÉTODOS PARA RECETARIO E INSUMOS ====================
+
+    // Obtener todos los insumos disponibles para listarlos en los Spinners de asignación
+    public List<Inventario_Almacen.Insumo> obtenerTodosLosInsumos() {
+        List<Inventario_Almacen.Insumo> lista = new ArrayList<>();
+        SQLiteDatabase db = getReadableDatabase();
+        Cursor c = db.rawQuery("SELECT * FROM " + TABLE_INSUMOS + " ORDER BY " + COL_INS_NOMBRE, null);
+        try {
+            while (c.moveToNext()) {
+                lista.add(new Inventario_Almacen.Insumo(
+                        c.getInt(c.getColumnIndexOrThrow(COL_INS_ID)),
+                        c.getString(c.getColumnIndexOrThrow(COL_INS_NOMBRE)),
+                        c.getString(c.getColumnIndexOrThrow(COL_INS_TIPO)),
+                        c.getString(c.getColumnIndexOrThrow(COL_INS_UNIDAD)),
+                        c.getDouble(c.getColumnIndexOrThrow(COL_INS_STOCK_ACTUAL)),
+                        c.getDouble(c.getColumnIndexOrThrow(COL_INS_STOCK_MINIMO))
+                ));
+            }
+        } finally {
+            c.close();
+        }
+        db.close();
+        return lista;
+    }
+
+    // Guardar la relación en la tabla Receta_Insumos
+    public boolean insertarRecetaInsumo(int idProducto, int idInsumo, double cantidad) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put(COL_REC_PROD_ID, idProducto);
+        values.put(COL_REC_INS_ID, idInsumo);
+        values.put(COL_REC_CANTIDAD, cantidad);
+
+        long id = db.insert(TABLE_RECETA_INSUMOS, null, values);
+        db.close();
+        return id != -1;
+    }
+
+    // Eliminar un insumo asociado a la receta de un producto
+    public boolean eliminarRecetaInsumo(int idReceta) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        int filas = db.delete(TABLE_RECETA_INSUMOS, COL_REC_ID + " = ?", new String[]{String.valueOf(idReceta)});
+        db.close();
+        return filas > 0;
     }
 
     // ==================== PRECARGA DE DATOS BASE ====================

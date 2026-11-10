@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#FEF2F5"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <!-- Título de la Interfaz -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="➕ Agregar Insumos"
+        android:textColor="#C1456A"
+        android:textSize="22sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="16dp"/>
+
+    <!-- 1. Desplegable (Spinner) para elegir el Producto -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Selecciona el Producto:"
+        android:textColor="#8A6B76"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="4dp"/>
+
+    <Spinner
+        android:id="@+id/spAsignarProducto"
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:background="@drawable/bg_card_sweet"
+        android:padding="8dp"
+        android:layout_marginBottom="12dp"/>
+
+    <!-- 2. Desplegable (Spinner) para elegir el Insumo -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Selecciona el Insumo o Empaque:"
+        android:textColor="#8A6B76"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="4dp"/>
+
+    <Spinner
+        android:id="@+id/spAsignarInsumo"
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:background="@drawable/bg_card_sweet"
+        android:padding="8dp"
+        android:layout_marginBottom="12dp"/>
+
+    <!-- Fila horizontal para Cantidad y Spinner de Unidad de Medida -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginBottom="16dp"
+        android:baselineAligned="false">
+
+        <!-- Caja de texto para cantidad -->
+        <com.google.android.material.textfield.TextInputLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginEnd="8dp">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etAsignarCantidad"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Cantidad"
+                android:inputType="numberDecimal" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <!-- Spinner para la Unidad de medida -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:layout_marginStart="8dp"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Unidad:"
+                android:textColor="#8A6B76"
+                android:textSize="12sp"/>
+
+            <Spinner
+                android:id="@+id/spUnidadMedida"
+                android:layout_width="match_parent"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_card_sweet"/>
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Botón para añadir a la lista temporal -->
+    <Button
+        android:id="@+id/btnAgregarALista"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="➕ Añadir a la lista de insumos"
+        android:backgroundTint="#C1456A"
+        android:textColor="#FFFFFF"
+        android:layout_marginBottom="16dp"/>
+
+    <!-- Título de la lista de insumos asignados -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Insumos Asignados:"
+        android:textColor="#C1456A"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="8dp"/>
+
+    <!-- Lista (RecyclerView) de insumos que se van añadiendo -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvInsumosAsignados"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingBottom="12dp"/>
+
+    <!-- Botón final de Guardar para integrar a la base de datos -->
+    <Button
+        android:id="@+id/btnGuardarRecetaFinal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="💾 GUARDAR"
+        android:backgroundTint="#8A6B76"
+        android:textColor="#FFFFFF"
+        android:padding="12dp"/>
+
+</LinearLayout>
