@@ -2,6 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -33,7 +34,16 @@
             android:name=".Pedido_Personalizado"
             android:exported="false" />
         <activity
+            android:name=".AsignarInsumosActivity"
+            android:exported="false" />
+        <activity
+            android:name=".Panel_Pedidos"
+            android:exported="false" />
+        <activity
             android:name=".Pedido_Rapido"
+            android:exported="false" />
+        <activity
+            android:name=".DetallePedido"
             android:exported="false" />
         <activity
             android:name=".Categorias"

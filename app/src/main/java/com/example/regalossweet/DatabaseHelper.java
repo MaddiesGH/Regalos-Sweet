@@ -12,7 +12,7 @@ import java.util.List;
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "negocio_pedidos.db";
-    private static final int DATABASE_VERSION = 3; // Actualizado a la versión 3 para incluir tablas especiales
+    private static final int DATABASE_VERSION = 5; // Versión 5 para forzar la estructura correcta con imagen en tablas especiales
 
     // ==================== TABLA PRODUCTOS ====================
     public static final String TABLE_PRODUCTOS = "Productos";
@@ -68,7 +68,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     public static final String COL_DET_SUBTOTAL = "subtotal";
     public static final String COL_DET_NOTAS = "notas";
 
-    // ==================== NUEVAS TABLAS DE PEDIDOS ESPECIALES ====================
+    // ==================== TABLAS DE PEDIDOS ESPECIALES ====================
     public static final String TABLE_PEDIDO_RAMO = "Pedido_Ramo";
     public static final String COL_RAMO_ID = "id_ramo";
     public static final String COL_RAMO_PED_ID = "id_pedido";
@@ -170,7 +170,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 + "FOREIGN KEY (" + COL_DET_PED_ID + ") REFERENCES " + TABLE_PEDIDOS + "(" + COL_PED_ID + ") ON DELETE CASCADE, "
                 + "FOREIGN KEY (" + COL_DET_PROD_ID + ") REFERENCES " + TABLE_PRODUCTOS + "(" + COL_PROD_ID + ") ON DELETE CASCADE);");
 
-        // PEDIDO RAMO
+        // PEDIDO RAMO (Con imagen_referencia_uri)
         db.execSQL("CREATE TABLE " + TABLE_PEDIDO_RAMO + " ("
                 + COL_RAMO_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
                 + COL_RAMO_PED_ID + " INTEGER NOT NULL, "
@@ -178,18 +178,20 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 + COL_RAMO_PIEZAS + " TEXT NOT NULL, "
                 + COL_RAMO_COLORES + " TEXT NOT NULL, "
                 + COL_RAMO_RECIBE + " TEXT, "
+                + COL_PED_IMAGEN_REF + " TEXT, "
                 + "FOREIGN KEY (" + COL_RAMO_PED_ID + ") REFERENCES " + TABLE_PEDIDOS + "(" + COL_PED_ID + ") ON DELETE CASCADE);");
 
-        // PEDIDO BOCADILLO
+        // PEDIDO BOCADILLO (Con imagen_referencia_uri)
         db.execSQL("CREATE TABLE " + TABLE_PEDIDO_BOCADILLO + " ("
                 + COL_BOC_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
                 + COL_BOC_PED_ID + " INTEGER NOT NULL, "
                 + COL_BOC_TIPO + " TEXT NOT NULL, "
                 + COL_BOC_PIEZAS + " TEXT NOT NULL, "
                 + COL_BOC_RECIBE + " TEXT, "
+                + COL_PED_IMAGEN_REF + " TEXT, "
                 + "FOREIGN KEY (" + COL_BOC_PED_ID + ") REFERENCES " + TABLE_PEDIDOS + "(" + COL_PED_ID + ") ON DELETE CASCADE);");
 
-        // PEDIDO DESAYUNO
+        // PEDIDO DESAYUNO (Con imagen_referencia_uri)
         db.execSQL("CREATE TABLE " + TABLE_PEDIDO_DESAYUNO + " ("
                 + COL_DES_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
                 + COL_DES_PED_ID + " INTEGER NOT NULL, "
@@ -197,9 +199,10 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 + COL_DES_COLORES + " TEXT, "
                 + COL_DES_MENSAJE + " TEXT, "
                 + COL_DES_RECIBE + " TEXT, "
+                + COL_PED_IMAGEN_REF + " TEXT, "
                 + "FOREIGN KEY (" + COL_DES_PED_ID + ") REFERENCES " + TABLE_PEDIDOS + "(" + COL_PED_ID + ") ON DELETE CASCADE);");
 
-        // PEDIDO REGALO
+        // PEDIDO REGALO (Con imagen_referencia_uri)
         db.execSQL("CREATE TABLE " + TABLE_PEDIDO_REGALO + " ("
                 + COL_REG_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
                 + COL_REG_PED_ID + " INTEGER NOT NULL, "
@@ -207,6 +210,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 + COL_REG_MENSAJE + " TEXT, "
                 + COL_REG_TAMANO_MODELO + " TEXT, "
                 + COL_REG_RECIBE + " TEXT, "
+                + COL_PED_IMAGEN_REF + " TEXT, "
                 + "FOREIGN KEY (" + COL_REG_PED_ID + ") REFERENCES " + TABLE_PEDIDOS + "(" + COL_PED_ID + ") ON DELETE CASCADE);");
 
         precargarDatosBase(db);
@@ -263,9 +267,17 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                     + COL_REG_RECIBE + " TEXT, "
                     + "FOREIGN KEY (" + COL_REG_PED_ID + ") REFERENCES " + TABLE_PEDIDOS + "(" + COL_PED_ID + ") ON DELETE CASCADE);");
         }
+
+        // Bloque actualizado para la versión 5 que garantiza agregar la columna en cualquier versión previa de las tablas especiales
+        if (oldVersion < 5) {
+            try { db.execSQL("ALTER TABLE " + TABLE_PEDIDO_RAMO + " ADD COLUMN " + COL_PED_IMAGEN_REF + " TEXT;"); } catch (Exception ignored) {}
+            try { db.execSQL("ALTER TABLE " + TABLE_PEDIDO_BOCADILLO + " ADD COLUMN " + COL_PED_IMAGEN_REF + " TEXT;"); } catch (Exception ignored) {}
+            try { db.execSQL("ALTER TABLE " + TABLE_PEDIDO_DESAYUNO + " ADD COLUMN " + COL_PED_IMAGEN_REF + " TEXT;"); } catch (Exception ignored) {}
+            try { db.execSQL("ALTER TABLE " + TABLE_PEDIDO_REGALO + " ADD COLUMN " + COL_PED_IMAGEN_REF + " TEXT;"); } catch (Exception ignored) {}
+        }
     }
 
-    // ==================== MÉTODOS DE LECTURA ====================
+    // ==================== MÉTODOS DE LECTURA DE PRODUCTOS ====================
 
     public List<Producto> obtenerProductosPorCategoria(String... categorias) {
         List<Producto> lista = new ArrayList<>();
@@ -341,7 +353,41 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return id;
     }
 
-    // ==================== MÉTODOS DE INSUMOS ====================
+    // ==================== MÉTODOS CRUD PARA EL GESTOR DEL MENÚ ====================
+
+    public boolean insertarProducto(String nombre, String categoria, double precio) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put(COL_PROD_NOMBRE, nombre);
+        values.put(COL_PROD_CATEGORIA, categoria);
+        values.put(COL_PROD_PRECIO, precio);
+        values.put(COL_PROD_IMAGEN, "");
+
+        long id = db.insert(TABLE_PRODUCTOS, null, values);
+        db.close();
+        return id != -1;
+    }
+
+    public boolean actualizarProducto(int id, String nombre, String categoria, double precio) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put(COL_PROD_NOMBRE, nombre);
+        values.put(COL_PROD_CATEGORIA, categoria);
+        values.put(COL_PROD_PRECIO, precio);
+
+        int filas = db.update(TABLE_PRODUCTOS, values, COL_PROD_ID + " = ?", new String[]{String.valueOf(id)});
+        db.close();
+        return filas > 0;
+    }
+
+    public boolean eliminarProducto(int id) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        int filas = db.delete(TABLE_PRODUCTOS, COL_PROD_ID + " = ?", new String[]{String.valueOf(id)});
+        db.close();
+        return filas > 0;
+    }
+
+    // ==================== MÉTODOS DE INSUMOS Y STOCK ====================
 
     public List<int[]> obtenerInsumosDeProducto(int idProducto) {
         List<int[]> resultado = new ArrayList<>();
@@ -420,5 +466,153 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         values.put(COL_PROD_PRECIO, precio);
         values.put(COL_PROD_IMAGEN, "");
         db.insert(TABLE_PRODUCTOS, null, values);
+    }
+
+    // ==================== MÉTODOS DE CONSULTA DE PEDIDOS ====================
+
+    public List<Pedido> obtenerTodosLosPedidos() {
+        List<Pedido> lista = new ArrayList<>();
+        SQLiteDatabase db = getReadableDatabase();
+        Cursor c = db.rawQuery("SELECT * FROM " + TABLE_PEDIDOS + " ORDER BY " + COL_PED_FECHA + " DESC, " + COL_PED_HORA + " DESC", null);
+        if (c.moveToFirst()) {
+            do {
+                lista.add(cursorAPedido(c));
+            } while (c.moveToNext());
+        }
+        c.close();
+        db.close();
+        return lista;
+    }
+
+    public List<Pedido> obtenerPedidosPorCategoria(String categoria) {
+        List<Pedido> lista = new ArrayList<>();
+        SQLiteDatabase db = getReadableDatabase();
+        Cursor c = db.rawQuery("SELECT * FROM " + TABLE_PEDIDOS + " WHERE " + COL_PED_CATEGORIA + " = ? ORDER BY " + COL_PED_FECHA + " DESC", new String[]{categoria});
+        if (c.moveToFirst()) {
+            do {
+                lista.add(cursorAPedido(c));
+            } while (c.moveToNext());
+        }
+        c.close();
+        db.close();
+        return lista;
+    }
+
+    private Pedido cursorAPedido(Cursor c) {
+        return new Pedido(
+                c.getInt(c.getColumnIndexOrThrow(COL_PED_ID)),
+                c.getString(c.getColumnIndexOrThrow(COL_PED_CLIENTE)),
+                c.getString(c.getColumnIndexOrThrow(COL_PED_TELEFONO)),
+                c.getString(c.getColumnIndexOrThrow(COL_PED_DIRECCION)),
+                c.getString(c.getColumnIndexOrThrow(COL_PED_FECHA)),
+                c.getString(c.getColumnIndexOrThrow(COL_PED_HORA)),
+                c.getString(c.getColumnIndexOrThrow(COL_PED_CATEGORIA)),
+                c.getString(c.getColumnIndexOrThrow(COL_PED_SABOR_PAN)),
+                c.getString(c.getColumnIndexOrThrow(COL_PED_RELLENO)),
+                c.getString(c.getColumnIndexOrThrow(COL_PED_TEMATICA)),
+                c.getString(c.getColumnIndexOrThrow(COL_PED_MENSAJE)),
+                c.getString(c.getColumnIndexOrThrow(COL_PED_IMAGEN_REF)),
+                c.getDouble(c.getColumnIndexOrThrow(COL_PED_TOTAL)),
+                c.getDouble(c.getColumnIndexOrThrow(COL_PED_ANTICIPO)),
+                c.getDouble(c.getColumnIndexOrThrow(COL_PED_SALDO)),
+                c.getString(c.getColumnIndexOrThrow(COL_PED_METODO_PAGO)),
+                c.getString(c.getColumnIndexOrThrow(COL_PED_ESTADO))
+        );
+    }
+
+    // ==================== CONSULTAS DE ESPECIFICACIONES PERSONALIZADAS ====================
+
+    public Cursor obtenerDatosRamo(int idPedido) {
+        SQLiteDatabase db = getReadableDatabase();
+        return db.rawQuery("SELECT *, " + COL_PED_IMAGEN_REF + " FROM " + TABLE_PEDIDO_RAMO + " WHERE " + COL_RAMO_PED_ID + " = ?", new String[]{String.valueOf(idPedido)});
+    }
+
+    public Cursor obtenerDatosBocadillo(int idPedido) {
+        SQLiteDatabase db = getReadableDatabase();
+        return db.rawQuery("SELECT *, " + COL_PED_IMAGEN_REF + " FROM " + TABLE_PEDIDO_BOCADILLO + " WHERE " + COL_BOC_PED_ID + " = ?", new String[]{String.valueOf(idPedido)});
+    }
+
+    public Cursor obtenerDatosDesayuno(int idPedido) {
+        SQLiteDatabase db = getReadableDatabase();
+        return db.rawQuery("SELECT *, " + COL_PED_IMAGEN_REF + " FROM " + TABLE_PEDIDO_DESAYUNO + " WHERE " + COL_DES_PED_ID + " = ?", new String[]{String.valueOf(idPedido)});
+    }
+
+    public Cursor obtenerDatosRegalo(int idPedido) {
+        SQLiteDatabase db = getReadableDatabase();
+        return db.rawQuery("SELECT *, " + COL_PED_IMAGEN_REF + " FROM " + TABLE_PEDIDO_REGALO + " WHERE " + COL_REG_PED_ID + " = ?", new String[]{String.valueOf(idPedido)});
+    }
+
+    public Pedido obtenerPedidoPorId(int idPedido) {
+        SQLiteDatabase db = getReadableDatabase();
+        Cursor c = db.rawQuery("SELECT * FROM " + TABLE_PEDIDOS + " WHERE " + COL_PED_ID + " = ?", new String[]{String.valueOf(idPedido)});
+        Pedido pedido = null;
+        if (c.moveToFirst()) {
+            pedido = cursorAPedido(c);
+        }
+        c.close();
+        db.close();
+        return pedido;
+    }
+
+    public String obtenerNombreProductoRapido(int idPedido) {
+        SQLiteDatabase db = getReadableDatabase();
+        String nombreProducto = "Pedido Rápido";
+        String sql = "SELECT p." + COL_PROD_NOMBRE + ", d." + COL_DET_CANTIDAD
+                + " FROM " + TABLE_DETALLE_PEDIDO + " d"
+                + " INNER JOIN " + TABLE_PRODUCTOS + " p ON d." + COL_DET_PROD_ID + " = p." + COL_PROD_ID
+                + " WHERE d." + COL_DET_PED_ID + " = ?";
+
+        Cursor c = db.rawQuery(sql, new String[]{String.valueOf(idPedido)});
+        if (c.moveToFirst()) {
+            String prod = c.getString(0);
+            int cant = c.getInt(1);
+            nombreProducto = cant + "x " + prod;
+        }
+        c.close();
+        db.close();
+        return nombreProducto;
+    }
+
+    // ==================== MÉTODOS PARA RECETARIO E INSUMOS ====================
+
+    public List<Inventario_Almacen.Insumo> obtenerTodosLosInsumos() {
+        List<Inventario_Almacen.Insumo> lista = new ArrayList<>();
+        SQLiteDatabase db = getReadableDatabase();
+        Cursor c = db.rawQuery("SELECT * FROM " + TABLE_INSUMOS + " ORDER BY " + COL_INS_NOMBRE, null);
+        try {
+            while (c.moveToNext()) {
+                lista.add(new Inventario_Almacen.Insumo(
+                        c.getInt(c.getColumnIndexOrThrow(COL_INS_ID)),
+                        c.getString(c.getColumnIndexOrThrow(COL_INS_NOMBRE)),
+                        c.getString(c.getColumnIndexOrThrow(COL_INS_TIPO)),
+                        c.getString(c.getColumnIndexOrThrow(COL_INS_UNIDAD)),
+                        c.getDouble(c.getColumnIndexOrThrow(COL_INS_STOCK_ACTUAL)),
+                        c.getDouble(c.getColumnIndexOrThrow(COL_INS_STOCK_MINIMO))
+                ));
+            }
+        } finally {
+            c.close();
+        }
+        db.close();
+        return lista;
+    }
+
+    public boolean insertarRecetaInsumo(int idProducto, int idInsumo, double cantidad) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put(COL_REC_PROD_ID, idProducto);
+        values.put(COL_REC_INS_ID, idInsumo);
+        values.put(COL_REC_CANTIDAD, cantidad);
+
+        long id = db.insert(TABLE_RECETA_INSUMOS, null, values);
+        db.close();
+        return id != -1;
+    }
+
+    public boolean eliminarRecetaInsumo(int idReceta) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        int filas = db.delete(TABLE_RECETA_INSUMOS, COL_REC_ID + " = ?", new String[]{String.valueOf(idReceta)});
+        db.close();
+        return filas > 0;
     }
 }

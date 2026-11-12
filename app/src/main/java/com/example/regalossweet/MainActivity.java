@@ -38,6 +38,7 @@ public class MainActivity extends AppCompatActivity {
     private TextView tvDeliveryTime2, tvDeliveryDetails2, btnEntregado2;
 
     // Base de datos
+    private TextView btnMenuHeader;
     private DatabaseHelper dbHelper;
 
     @Override
@@ -62,6 +63,7 @@ public class MainActivity extends AppCompatActivity {
         // Header
         tvHeaderTitle = findViewById(R.id.tvHeaderTitle);
         tvHeaderDate = findViewById(R.id.tvHeaderDate);
+        btnMenuHeader = findViewById(R.id.btnMenuHeader);
 
         // Resumen del Día
         tvResumenPedidos = findViewById(R.id.tvResumenPedidos);
@@ -72,6 +74,7 @@ public class MainActivity extends AppCompatActivity {
         cardNuevoPedido = findViewById(R.id.cardNuevoPedido);
         cardAgenda = findViewById(R.id.cardAgenda);
         cardInventario = findViewById(R.id.cardInventario);
+        cardRecetario = findViewById(R.id.cardRecetario);
 
         // Botones de acción general
         btnVerMasEntregas = findViewById(R.id.btnVerMasEntregas);
@@ -107,6 +110,18 @@ public class MainActivity extends AppCompatActivity {
             startActivity(intent);
         };
 
+        View.OnClickListener abrirRecetario = v -> {
+            Intent intent = new Intent(MainActivity.this, Recetario.class);
+            startActivity(intent);
+        };
+
+
+
+        if (cardRecetario != null) {
+            cardRecetario.setOnClickListener(abrirRecetario);
+        }
+
+
         if (btnNuevoPedidoFlotante != null) {
             btnNuevoPedidoFlotante.setOnClickListener(abrirNuevoPedidoListener);
         }
@@ -125,12 +140,27 @@ public class MainActivity extends AppCompatActivity {
             startActivity(intent);
         };
 
+        View.OnClickListener abrirVerMasEntregas = v -> {
+            Intent intent = new Intent(MainActivity.this, Panel_Pedidos.class);
+            startActivity(intent);
+        };
+
+        View.OnClickListener abrirCatalogoMenu = v -> {
+            Intent intent = new Intent(MainActivity.this, Catologo.class);
+            startActivity(intent);
+        };
+
+        if (btnMenuHeader != null) {
+            btnMenuHeader.setOnClickListener(abrirCatalogoMenu);
+        }
+
+
         if (cardAgenda != null) {
             cardAgenda.setOnClickListener(abrirAgendaListener);
         }
 
         if (btnVerMasEntregas != null) {
-            btnVerMasEntregas.setOnClickListener(abrirAgendaListener);
+            btnVerMasEntregas.setOnClickListener(abrirVerMasEntregas);
         }
 
         if (btnNuevoPedidoFlotante != null) {

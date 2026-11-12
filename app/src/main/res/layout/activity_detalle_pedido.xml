@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#FFF0F3"
+    android:fillViewport="true"
+    tools:context=".DetallePedido">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <!-- Título de la Pantalla -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="✨ Detalle del Pedido ✨"
+            android:textSize="22sp"
+            android:textStyle="bold"
+            android:textColor="#D81B60"
+            android:gravity="center"
+            android:layout_marginBottom="20dp"/>
+
+        <!-- Tarjeta contenedora de la información -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="@drawable/bg_card_sweet"
+            android:padding="20dp">
+
+            <TextView
+                android:id="@+id/tvDetalleCliente"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Cliente: -"
+                android:textSize="15sp"
+                android:textColor="#880E4F"
+                android:textStyle="bold"
+                android:layout_marginBottom="12dp"/>
+
+            <TextView
+                android:id="@+id/tvDetalleTelefono"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Teléfono: -"
+                android:textSize="14sp"
+                android:textColor="#555555"
+                android:layout_marginBottom="10dp"/>
+
+            <TextView
+                android:id="@+id/tvDetalleDireccion"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Dirección: -"
+                android:textSize="14sp"
+                android:textColor="#555555"
+                android:layout_marginBottom="10dp"/>
+
+            <TextView
+                android:id="@+id/tvDetalleCategoria"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Categoría: -"
+                android:textSize="14sp"
+                android:textColor="#D81B60"
+                android:textStyle="bold"
+                android:layout_marginBottom="10dp"/>
+
+            <TextView
+                android:id="@+id/tvDetalleFechaHora"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Entrega: -"
+                android:textSize="14sp"
+                android:textColor="#555555"
+                android:layout_marginBottom="12dp"/>
+
+            <!-- Línea divisoria elegante -->
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="#F8BBD0"
+                android:layout_marginBottom="12dp"/>
+
+            <!-- BLOQUE EXCLUSIVO PARA PEDIDOS PERSONALIZADOS -->
+            <LinearLayout
+                android:id="@+id/layoutPersonalizadoDetalle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone"
+                android:layout_marginBottom="12dp">
+
+                <TextView
+                    android:id="@+id/tvTituloSeccionEspecial"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="🎨 Especificaciones del Personalizado"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:textColor="#D81B60"
+                    android:layout_marginBottom="8dp"/>
+
+                <TextView
+                    android:id="@+id/tvDetalleSaborPan"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Sabor de Pan: -"
+                    android:textSize="13sp"
+                    android:textColor="#555555"
+                    android:layout_marginBottom="6dp"/>
+
+                <TextView
+                    android:id="@+id/tvDetalleRelleno"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Relleno: -"
+                    android:textSize="13sp"
+                    android:textColor="#555555"
+                    android:layout_marginBottom="6dp"/>
+
+                <TextView
+                    android:id="@+id/tvDetalleTematica"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Temática / Tamaño: -"
+                    android:textSize="13sp"
+                    android:textColor="#555555"
+                    android:layout_marginBottom="6dp"/>
+
+                <TextView
+                    android:id="@+id/tvDetalleMensaje"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Mensaje Dedicatoria: -"
+                    android:textSize="13sp"
+                    android:textColor="#555555"
+                    android:layout_marginBottom="8dp"/>
+
+                <!-- Imagen de referencia opcional -->
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Imagen de Referencia:"
+                    android:textSize="12sp"
+                    android:textColor="#888888"
+                    android:layout_marginBottom="4dp"/>
+
+                <ImageView
+                    android:id="@+id/ivDetalleReferencia"
+                    android:layout_width="120dp"
+                    android:layout_height="120dp"
+                    android:scaleType="centerCrop"
+                    android:background="#EEEEEE"
+                    android:visibility="gone"
+                    android:layout_marginBottom="8dp"
+                    tools:ignore="ContentDescription" />
+
+                <!-- Línea interna de separación -->
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="#F8BBD0"
+                    android:layout_marginTop="4dp"
+                    android:layout_marginBottom="8dp"/>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvDetalleTotales"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Total y Saldo: -"
+                android:textSize="15sp"
+                android:textColor="#880E4F"
+                android:textStyle="bold"
+                android:layout_marginBottom="10dp"/>
+
+            <TextView
+                android:id="@+id/tvDetallePagoEstado"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Método y Estado: -"
+                android:textSize="14sp"
+                android:textColor="#666666"/>
+
+        </LinearLayout>
+
+    </LinearLayout>
+</ScrollView>
