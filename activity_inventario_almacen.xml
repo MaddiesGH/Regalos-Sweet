@@ -85,6 +85,21 @@
             app:backgroundTint="#FF8DA1"
             app:cornerRadius="12dp" />
 
+        <!-- BOTÓN LISTA DE COMPRAS (insumos por debajo del stock mínimo) -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnListaCompras"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="8dp"
+            android:text="🛒 Lista de compras"
+            android:textAllCaps="false"
+            android:textColor="#8B263E"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            app:cornerRadius="12dp"
+            app:strokeColor="#8B263E" />
+
     </LinearLayout>
 
     <!-- LISTA DE INSUMOS -->

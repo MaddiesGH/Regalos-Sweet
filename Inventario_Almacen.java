@@ -8,6 +8,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import android.content.ContentValues;
 import android.content.Context;
+import android.content.Intent;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.graphics.Color;
@@ -34,30 +35,34 @@ import android.widget.Toast;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-/**
- * Gestión del inventario (almacén de insumos): CRUD completo.
- *  - Create : botón "Agregar insumo"
- *  - Read   : lista + stock crítico en rojo
- *  - Search : buscador (en vivo) + botón "Buscar"
- *  - Update : botón "Actualizar stock" en cada tarjeta -> ajuste manual de inventario
- *  - Delete : botón "Eliminar" en cada tarjeta (con confirmación)
- *
- * Además expone la validación de stock para los pedidos (hayStockSuficiente).
- */
 public class Inventario_Almacen extends AppCompatActivity {
 
     private static final int DECIMAL = InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL;
 
+    // ---- Lista de compras ----
+    private static final double FACTOR_REABASTECIMIENTO = 2.0;
+
+    /**
+     * Condición SQL de "insumo por reabastecer": tiene stock mínimo configurado (> 0)
+     * y la existencia es igual o menor a ese mínimo (misma regla que el aviso de stock crítico).
+     * Si prefieres solo "estrictamente por debajo", cambia <= por <.
+     */
+    private static final String CONDICION_REABASTECER =
+            DatabaseHelper.COL_INS_STOCK_MINIMO + " > 0 AND "
+                    + DatabaseHelper.COL_INS_STOCK_ACTUAL + " <= " + DatabaseHelper.COL_INS_STOCK_MINIMO;
+
     // Vistas
     private RecyclerView rvInsumos;
     private TextInputEditText etBuscar;
-    private MaterialButton btnBuscar, btnAgregar;
+    private MaterialButton btnBuscar, btnAgregar, btnListaCompras;
 
     // Datos
     private InsumoAdapter adapter;
@@ -78,6 +83,7 @@ public class Inventario_Almacen extends AppCompatActivity {
         etBuscar = findViewById(R.id.etBuscarInsumo);
         btnBuscar = findViewById(R.id.btnBuscarInsumo);
         btnAgregar = findViewById(R.id.btnAgregarInsumo);
+        btnListaCompras = findViewById(R.id.btnListaCompras);
 
         // Botones de cada tarjeta: Actualizar stock / Eliminar
         adapter = new InsumoAdapter(new InsumoAdapter.OnInsumoAccion() {
@@ -104,6 +110,7 @@ public class Inventario_Almacen extends AppCompatActivity {
         });
 
         btnAgregar.setOnClickListener(v -> mostrarDialogoAgregar());
+        btnListaCompras.setOnClickListener(v -> mostrarListaCompras());
     }
 
     @Override
@@ -120,12 +127,13 @@ public class Inventario_Almacen extends AppCompatActivity {
     }
 
     // ====================================================================================== //
-    //  READ / SEARCH
+    //  LEER / BUSCAR
     // ====================================================================================== //
     private void cargarInsumos() {
         insumosActuales = consultarInsumos();
         adapter.setInsumos(insumosActuales);
         aplicarFiltro();
+        actualizarEtiquetaListaCompras();
     }
 
     private void aplicarFiltro() {
@@ -191,13 +199,13 @@ public class Inventario_Almacen extends AppCompatActivity {
                 InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
         Spinner spTipo = crearSpinner(new String[]{"Ingrediente", "Empaque"});
         Spinner spUnidad = crearSpinner(new String[]{"kg", "g", "l", "ml", "piezas"});
-        EditText etStock = crearCampo("Stock inicial", DECIMAL);
-        EditText etMinimo = crearCampo("Stock mínimo (para la alerta)", DECIMAL);
+        EditText etStock = crearCampo("Cantidad que tienes ahora", DECIMAL);
+        EditText etMinimo = crearCampo("Cantidad mínima (te avisamos si baja de aquí)", DECIMAL);
 
         form.addView(etNombre);
-        form.addView(crearEtiqueta("Tipo"));
+        form.addView(crearEtiqueta("Tipo de insumo"));
         form.addView(spTipo);
-        form.addView(crearEtiqueta("Unidad de medida"));
+        form.addView(crearEtiqueta("¿En qué se mide?"));
         form.addView(spUnidad);
         form.addView(etStock);
         form.addView(etMinimo);
@@ -212,7 +220,7 @@ public class Inventario_Almacen extends AppCompatActivity {
         dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             String nombre = etNombre.getText().toString().trim();
             if (nombre.isEmpty()) {
-                etNombre.setError("Escribe el nombre");
+                etNombre.setError("Escribe el nombre del insumo");
                 return;
             }
             if (existeNombre(nombre, -1)) {
@@ -221,12 +229,12 @@ public class Inventario_Almacen extends AppCompatActivity {
             }
             Double stock = leerDecimal(etStock);
             if (stock == null) {
-                etStock.setError("Escribe un número (0 o mayor)");
+                etStock.setError("Escribe una cantidad, por ejemplo 2 o 1.5 (puede ser 0)");
                 return;
             }
             Double minimo = leerDecimal(etMinimo);
             if (minimo == null) {
-                etMinimo.setError("Escribe un número (0 o mayor)");
+                etMinimo.setError("Escribe una cantidad, por ejemplo 2 o 1.5");
                 return;
             }
 
@@ -236,7 +244,7 @@ public class Inventario_Almacen extends AppCompatActivity {
                     stock, minimo);
 
             if (id == -1) {
-                Toast.makeText(this, "No se pudo guardar el insumo", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, "No se pudo guardar. Intenta de nuevo.", Toast.LENGTH_LONG).show();
                 return;
             }
             Toast.makeText(this, "Insumo agregado: " + nombre, Toast.LENGTH_SHORT).show();
@@ -268,82 +276,101 @@ public class Inventario_Almacen extends AppCompatActivity {
     //  UPDATE: Actualizar insumo = ajuste manual de inventario
     // ====================================================================================== //
     private void mostrarDialogoAjuste(Insumo insumo) {
+        String unidad = insumo.getUnidad();
         LinearLayout form = crearFormulario();
 
         TextView tvInfo = new TextView(this);
-        tvInfo.setText(insumo.getNombre() + "\nStock actual: "
-                + formatearCantidad(insumo.getStockActual()) + " " + insumo.getUnidad());
+        tvInfo.setText(insumo.getNombre() + "\nTienes: "
+                + formatearCantidad(insumo.getStockActual()) + " " + unidad);
         tvInfo.setTextColor(Color.parseColor("#333333"));
         tvInfo.setTextSize(15);
         tvInfo.setTypeface(null, Typeface.BOLD);
 
         RadioGroup grupo = new RadioGroup(this);
         grupo.setOrientation(RadioGroup.VERTICAL);
-        RadioButton rbEntrada = crearOpcion("➕ Entrada (sumar al stock)");
-        RadioButton rbSalida = crearOpcion("➖ Salida (restar del stock)");
-        RadioButton rbFijar = crearOpcion("✏️ Establecer cantidad exacta");
-        grupo.addView(rbEntrada);
-        grupo.addView(rbSalida);
+        grupo.setPadding(0, dp(8), 0, 0);
+        RadioButton rbSumar = crearOpcion("➕ Sumar");
+        RadioButton rbRestar = crearOpcion("➖ Restar");
+        RadioButton rbFijar = crearOpcion("✏️ Poner total");
+        grupo.addView(rbSumar);
+        grupo.addView(rbRestar);
         grupo.addView(rbFijar);
-        rbEntrada.setChecked(true);
+        rbSumar.setChecked(true);
 
-        EditText etCantidad = crearCampo("Cantidad (" + insumo.getUnidad() + ")", DECIMAL);
-        EditText etMinimo = crearCampo("Stock mínimo", DECIMAL);
-        etMinimo.setText(formatearCantidad(insumo.getStockMinimo()));
+        EditText etCantidad = crearCampo("Cantidad (" + unidad + ")", DECIMAL);
+
+        // Muestra cuánto va a quedar antes de guardar
+        TextView tvResultado = new TextView(this);
+        tvResultado.setTextSize(14);
+        tvResultado.setTypeface(null, Typeface.BOLD);
+        tvResultado.setPadding(0, dp(8), 0, 0);
+
+        Runnable actualizarVista = () -> {
+            Double cant = leerDecimal(etCantidad);
+            if (cant == null) {
+                tvResultado.setText("");
+                return;
+            }
+            double resultado = calcularNuevoStock(insumo.getStockActual(), cant,
+                    rbSumar.isChecked(), rbRestar.isChecked());
+            if (resultado < 0) {
+                tvResultado.setTextColor(Color.parseColor("#D32F2F"));
+                tvResultado.setText("Solo tienes " + formatearCantidad(insumo.getStockActual()) + " " + unidad);
+            } else {
+                tvResultado.setTextColor(Color.parseColor("#2E7D32"));
+                tvResultado.setText("Quedarán: " + formatearCantidad(resultado) + " " + unidad);
+            }
+        };
+        grupo.setOnCheckedChangeListener((g, idSeleccionado) -> actualizarVista.run());
+        etCantidad.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence t, int st, int c, int a) {}
+            @Override public void onTextChanged(CharSequence t, int st, int b, int c) {}
+            @Override public void afterTextChanged(Editable e) { actualizarVista.run(); }
+        });
 
         form.addView(tvInfo);
-        form.addView(crearEtiqueta("Tipo de ajuste"));
         form.addView(grupo);
         form.addView(etCantidad);
-        form.addView(crearEtiqueta("Stock mínimo (puedes modificarlo)"));
-        form.addView(etMinimo);
+        form.addView(tvResultado);
 
         AlertDialog dialog = new AlertDialog.Builder(this)
-                .setTitle("Ajuste manual de inventario")
+                .setTitle("Actualizar cantidad")
                 .setView(envolverEnScroll(form))
-                .setPositiveButton("Guardar ajuste", null)
+                .setPositiveButton("Guardar", null)   // se define abajo para no cerrar si hay error
                 .setNegativeButton("Cancelar", null)
                 .create();
 
         dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             Double cantidad = leerDecimal(etCantidad);
             if (cantidad == null) {
-                etCantidad.setError("Escribe un número (0 o mayor)");
-                return;
-            }
-            Double minimo = leerDecimal(etMinimo);
-            if (minimo == null) {
-                etMinimo.setError("Escribe un número (0 o mayor)");
+                etCantidad.setError("Escribe una cantidad");
                 return;
             }
 
-            double actual = insumo.getStockActual();
-            double nuevo;
-            if (rbEntrada.isChecked()) {
-                nuevo = actual + cantidad;
-            } else if (rbSalida.isChecked()) {
-                if (cantidad > actual + 1e-9) {
-                    etCantidad.setError("No puedes restar más de lo disponible ("
-                            + formatearCantidad(actual) + " " + insumo.getUnidad() + ")");
-                    return;
-                }
-                nuevo = actual - cantidad;
-            } else {
-                nuevo = cantidad;
-            }
-            nuevo = Math.round(nuevo * 1000.0) / 1000.0;   // evita 0.30000000000000004
-
-            if (!actualizarStock(insumo.getId(), nuevo, minimo)) {
-                Toast.makeText(this, "No se pudo actualizar el insumo", Toast.LENGTH_LONG).show();
+            double nuevo = calcularNuevoStock(insumo.getStockActual(), cantidad,
+                    rbSumar.isChecked(), rbRestar.isChecked());
+            if (nuevo < 0) {
+                etCantidad.setError("Solo tienes " + formatearCantidad(insumo.getStockActual()) + " " + unidad);
                 return;
             }
-            Toast.makeText(this, insumo.getNombre() + ": "
-                    + formatearCantidad(actual) + " → " + formatearCantidad(nuevo)
-                    + " " + insumo.getUnidad(), Toast.LENGTH_LONG).show();
+
+            // El mínimo no cambia: se define al agregar el insumo
+            if (!actualizarStock(insumo.getId(), nuevo, insumo.getStockMinimo())) {
+                Toast.makeText(this, "No se pudo guardar. Intenta de nuevo.", Toast.LENGTH_LONG).show();
+                return;
+            }
+            Toast.makeText(this, insumo.getNombre() + " ahora tiene "
+                    + formatearCantidad(nuevo) + " " + unidad, Toast.LENGTH_LONG).show();
             dialog.dismiss();
             cargarInsumos();
         }));
         dialog.show();
+    }
+
+    /** Sumar, restar o poner el total. El resultado se redondea para evitar 0.30000000000000004. */
+    private double calcularNuevoStock(double actual, double cantidad, boolean sumar, boolean restar) {
+        double nuevo = sumar ? actual + cantidad : restar ? actual - cantidad : cantidad;
+        return Math.round(nuevo * 1000.0) / 1000.0;
     }
 
     private boolean actualizarStock(int idInsumo, double stockActual, double stockMinimo) {
@@ -364,9 +391,9 @@ public class Inventario_Almacen extends AppCompatActivity {
         StringBuilder msg = new StringBuilder("¿Seguro que quieres eliminar «")
                 .append(insumo.getNombre()).append("»?");
         if (recetas > 0) {
-            msg.append("\n\nEste insumo se usa en ").append(recetas)
+            msg.append("\n\nEste insumo está en ").append(recetas)
                     .append(recetas == 1 ? " receta." : " recetas.")
-                    .append(" También se quitará de ellas y esos productos dejarán de descontarlo del inventario.");
+                    .append(" Si lo eliminas, esos productos ya no lo descontarán de tu almacén.");
         }
         msg.append("\n\nEsta acción no se puede deshacer.");
 
@@ -380,7 +407,7 @@ public class Inventario_Almacen extends AppCompatActivity {
                                 Toast.LENGTH_SHORT).show();
                         cargarInsumos();
                     } else {
-                        Toast.makeText(this, "No se pudo eliminar el insumo", Toast.LENGTH_LONG).show();
+                        Toast.makeText(this, "No se pudo eliminar. Intenta de nuevo.", Toast.LENGTH_LONG).show();
                     }
                 })
                 .setNegativeButton("Cancelar", null)
@@ -411,6 +438,166 @@ public class Inventario_Almacen extends AppCompatActivity {
         } finally {
             db.endTransaction();
         }
+    }
+
+    // ====================================================================================== //
+    //  GENERADOR DE LISTA DE COMPRAS
+    //  Consulta SQL que agrupa los insumos que están por debajo del stock mínimo configurado.
+    // ====================================================================================== //
+
+    /** Un renglón de la lista de compras. */
+    static class ItemCompra {
+        final String nombre;
+        final String grupo;      // tipo: Ingrediente / Empaque
+        final String unidad;
+        final double actual;
+        final double minimo;
+        final double sugerido;   // cantidad sugerida a comprar
+
+        ItemCompra(String nombre, String grupo, String unidad, double actual, double minimo, double sugerido) {
+            this.nombre = nombre;
+            this.grupo = grupo;
+            this.unidad = unidad;
+            this.actual = actual;
+            this.minimo = minimo;
+            this.sugerido = sugerido;
+        }
+    }
+
+    /**
+     * CONSULTA 1 (detalle): insumos por reabastecer, ordenados por grupo y nombre.
+     *
+     *   SELECT nombre, COALESCE(tipo,'Otros') AS grupo, unidad_medida, stock_actual, stock_minimo,
+     *          (stock_minimo * 2.0 - stock_actual) AS sugerido
+     *   FROM Insumos
+     *   WHERE stock_minimo > 0 AND stock_actual <= stock_minimo
+     *   ORDER BY grupo, nombre
+     */
+    private List<ItemCompra> consultarListaCompras() {
+        List<ItemCompra> lista = new ArrayList<>();
+        SQLiteDatabase db = dbHelper.getReadableDatabase();
+        String sql = "SELECT " + DatabaseHelper.COL_INS_NOMBRE
+                + ", COALESCE(" + DatabaseHelper.COL_INS_TIPO + ", 'Otros') AS grupo"
+                + ", " + DatabaseHelper.COL_INS_UNIDAD
+                + ", " + DatabaseHelper.COL_INS_STOCK_ACTUAL
+                + ", " + DatabaseHelper.COL_INS_STOCK_MINIMO
+                + ", (" + DatabaseHelper.COL_INS_STOCK_MINIMO + " * " + FACTOR_REABASTECIMIENTO
+                + " - " + DatabaseHelper.COL_INS_STOCK_ACTUAL + ") AS sugerido"
+                + " FROM " + DatabaseHelper.TABLE_INSUMOS
+                + " WHERE " + CONDICION_REABASTECER
+                + " ORDER BY grupo, " + DatabaseHelper.COL_INS_NOMBRE;
+        Cursor c = db.rawQuery(sql, null);
+        try {
+            while (c.moveToNext()) {
+                lista.add(new ItemCompra(c.getString(0), c.getString(1), c.getString(2),
+                        c.getDouble(3), c.getDouble(4), c.getDouble(5)));
+            }
+        } finally {
+            c.close();
+        }
+        return lista;
+    }
+
+    /**
+     * CONSULTA 2 (agrupada): cuántos insumos por reabastecer hay en cada grupo.
+     *
+     *   SELECT COALESCE(tipo,'Otros') AS grupo, COUNT(*)
+     *   FROM Insumos
+     *   WHERE stock_minimo > 0 AND stock_actual <= stock_minimo
+     *   GROUP BY grupo
+     *   ORDER BY grupo
+     */
+    private Map<String, Integer> contarPorGrupo() {
+        Map<String, Integer> conteos = new LinkedHashMap<>();
+        SQLiteDatabase db = dbHelper.getReadableDatabase();
+        String sql = "SELECT COALESCE(" + DatabaseHelper.COL_INS_TIPO + ", 'Otros') AS grupo, COUNT(*)"
+                + " FROM " + DatabaseHelper.TABLE_INSUMOS
+                + " WHERE " + CONDICION_REABASTECER
+                + " GROUP BY grupo ORDER BY grupo";
+        Cursor c = db.rawQuery(sql, null);
+        try {
+            while (c.moveToNext()) {
+                conteos.put(c.getString(0), c.getInt(1));
+            }
+        } finally {
+            c.close();
+        }
+        return conteos;
+    }
+
+    /** CONSULTA 3: total de insumos por reabastecer (para el número del botón). */
+    private int contarPorReabastecer() {
+        SQLiteDatabase db = dbHelper.getReadableDatabase();
+        Cursor c = db.rawQuery("SELECT COUNT(*) FROM " + DatabaseHelper.TABLE_INSUMOS
+                + " WHERE " + CONDICION_REABASTECER, null);
+        try {
+            return c.moveToFirst() ? c.getInt(0) : 0;
+        } finally {
+            c.close();
+        }
+    }
+
+    private void actualizarEtiquetaListaCompras() {
+        int n = contarPorReabastecer();
+        btnListaCompras.setText(n > 0 ? "🛒 Lista de compras (" + n + ")" : "🛒 Lista de compras");
+    }
+
+    /** Botón "Lista de compras": muestra la lista agrupada y permite compartirla. */
+    private void mostrarListaCompras() {
+        List<ItemCompra> items = consultarListaCompras();
+        if (items.isEmpty()) {
+            Toast.makeText(this, "No hay nada por comprar: todo está arriba del mínimo", Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        String texto = armarTextoListaCompras(items, contarPorGrupo());
+
+        TextView tv = new TextView(this);
+        tv.setText(texto);
+        tv.setTextSize(14);
+        tv.setTextColor(Color.parseColor("#333333"));
+        tv.setPadding(dp(20), dp(12), dp(20), dp(8));
+        ScrollView sv = new ScrollView(this);
+        sv.addView(tv);
+
+        new AlertDialog.Builder(this)
+                .setTitle("🛒 Lista de compras")
+                .setView(sv)
+                .setPositiveButton("Compartir", (d, w) -> compartirTexto(texto))
+                .setNegativeButton("Cerrar", null)
+                .show();
+    }
+
+    private String armarTextoListaCompras(List<ItemCompra> items, Map<String, Integer> conteos) {
+        StringBuilder sb = new StringBuilder("LISTA DE COMPRAS - Regalos Sweet\n");
+        sb.append(new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(new Date())).append("\n");
+
+        for (Map.Entry<String, Integer> grupo : conteos.entrySet()) {
+            String nombreGrupo = grupo.getKey();
+            sb.append("\n").append("Empaque".equalsIgnoreCase(nombreGrupo) ? "📦 " : "🥚 ")
+                    .append(nombreGrupo.toUpperCase(Locale.getDefault()))
+                    .append(" (").append(grupo.getValue()).append(")\n");
+
+            for (ItemCompra it : items) {
+                if (!it.grupo.equals(nombreGrupo)) continue;
+                // Las piezas se compran enteras: se redondea hacia arriba
+                double comprar = "piezas".equalsIgnoreCase(it.unidad) ? Math.ceil(it.sugerido) : it.sugerido;
+                sb.append("• ").append(it.nombre)
+                        .append(": te quedan ").append(formatearCantidad(it.actual)).append(" ").append(it.unidad)
+                        .append(" (mínimo ").append(formatearCantidad(it.minimo)).append(")")
+                        .append(" → compra ").append(formatearCantidad(comprar)).append(" ").append(it.unidad)
+                        .append("\n");
+            }
+        }
+        return sb.toString();
+    }
+
+    private void compartirTexto(String texto) {
+        Intent envio = new Intent(Intent.ACTION_SEND);
+        envio.setType("text/plain");
+        envio.putExtra(Intent.EXTRA_SUBJECT, "Lista de compras - Regalos Sweet");
+        envio.putExtra(Intent.EXTRA_TEXT, texto);
+        startActivity(Intent.createChooser(envio, "Compartir lista de compras"));
     }
 
     // ====================================================================================== //
@@ -501,7 +688,7 @@ public class Inventario_Almacen extends AppCompatActivity {
     }
 
     /**
-     * Consulta Receta_Insumos (unida con Insumos) y suma lo que necesita TODO el pedido
+     * Consulta Receta_Insumos y suma lo que necesita TODO el pedido
      * por insumo. Si dos productos usan la misma harina, se acumula.
      */
     private static Map<Integer, Requerimiento> calcularRequerimientos(
@@ -554,11 +741,6 @@ public class Inventario_Almacen extends AppCompatActivity {
 
     /**
      * Valida el pedido contra el inventario.
-     *
-     * @param activity   Activity que está guardando el pedido (necesaria para el diálogo)
-     * @param pedido     mapa id_producto -> cantidad pedida
-     * @return true si hay stock suficiente (se puede guardar); false si falta algo.
-     *         En ese caso ya mostró el diálogo y el pedido debe detenerse.
      */
     public static boolean hayStockSuficiente(Context activity, DatabaseHelper dbHelper,
                                              Map<Integer, Integer> pedido) {
@@ -575,16 +757,16 @@ public class Inventario_Almacen extends AppCompatActivity {
     }
 
     private static void mostrarDialogoStockInsuficiente(Context activity, List<Requerimiento> faltantes) {
-        StringBuilder sb = new StringBuilder("No se puede registrar el pedido. Faltan insumos:\n");
+        StringBuilder sb = new StringBuilder("No se puede guardar el pedido porque no alcanza lo siguiente:\n");
         for (Requerimiento f : faltantes) {
             sb.append("\n• ").append(f.nombre)
-                    .append("\n   Necesario: ").append(formatearCantidad(f.requerido)).append(" ").append(f.unidad)
-                    .append("\n   Disponible: ").append(formatearCantidad(f.disponible)).append(" ").append(f.unidad)
-                    .append("\n   Faltan: ").append(formatearCantidad(f.getFaltante())).append(" ").append(f.unidad)
+                    .append("\n   Necesitas: ").append(formatearCantidad(f.requerido)).append(" ").append(f.unidad)
+                    .append("\n   Tienes: ").append(formatearCantidad(f.disponible)).append(" ").append(f.unidad)
+                    .append("\n   Te faltan: ").append(formatearCantidad(f.getFaltante())).append(" ").append(f.unidad)
                     .append("\n");
         }
         new AlertDialog.Builder(activity)
-                .setTitle("Stock insuficiente")
+                .setTitle("No alcanzan los insumos")
                 .setIcon(android.R.drawable.ic_dialog_alert)
                 .setMessage(sb.toString())
                 .setPositiveButton("Entendido", null)
@@ -592,7 +774,7 @@ public class Inventario_Almacen extends AppCompatActivity {
     }
 
     /**
-     * (Opcional) Descuenta del inventario lo que consume el pedido. Llamar DENTRO de la
+     * Descuenta del inventario lo que consume el pedido. Llamar DENTRO de la
      * transacción de guardado, con la misma "db" abierta con getWritableDatabase().
      */
     public static void descontarStock(SQLiteDatabase db, Map<Integer, Integer> pedido) {
