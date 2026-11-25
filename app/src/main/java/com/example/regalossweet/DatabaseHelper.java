@@ -268,7 +268,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                     + "FOREIGN KEY (" + COL_REG_PED_ID + ") REFERENCES " + TABLE_PEDIDOS + "(" + COL_PED_ID + ") ON DELETE CASCADE);");
         }
 
-        // Bloque actualizado para la versión 5 que garantiza agregar la columna en cualquier versión previa de las tablas especiales
         if (oldVersion < 5) {
             try { db.execSQL("ALTER TABLE " + TABLE_PEDIDO_RAMO + " ADD COLUMN " + COL_PED_IMAGEN_REF + " TEXT;"); } catch (Exception ignored) {}
             try { db.execSQL("ALTER TABLE " + TABLE_PEDIDO_BOCADILLO + " ADD COLUMN " + COL_PED_IMAGEN_REF + " TEXT;"); } catch (Exception ignored) {}
@@ -429,6 +428,16 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                         + " WHERE " + COL_INS_ID + " = ?",
                 new Object[]{cantidad, idInsumo});
         db.close();
+    }
+
+    public boolean sumarStockInsumo(int idInsumo, double cantidadComprada) {
+        SQLiteDatabase db = getWritableDatabase();
+        db.execSQL("UPDATE " + TABLE_INSUMOS
+                        + " SET " + COL_INS_STOCK_ACTUAL + " = ROUND(" + COL_INS_STOCK_ACTUAL + " + ?, 3)"
+                        + " WHERE " + COL_INS_ID + " = ?",
+                new Object[]{cantidadComprada, idInsumo});
+        db.close();
+        return true;
     }
 
     // ==================== PRECARGA DE DATOS BASE ====================

@@ -21,6 +21,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
+import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.LinearLayout;
@@ -41,8 +42,9 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Gestión del inventario (almacén de insumos): CRUD completo.
+ * Gestión del inventario (almacén de insumos): CRUD completo + Carga de compras.
  *  - Create : botón "Agregar insumo"
+ *  - Compra : botón "Cargar compra de inventario" (Spinner de insumos + cantidad comprada)
  *  - Read   : lista + stock crítico en rojo
  *  - Search : buscador (en vivo) + botón "Buscar"
  *  - Update : botón "Actualizar stock" en cada tarjeta -> ajuste manual de inventario
@@ -57,7 +59,7 @@ public class Inventario_Almacen extends AppCompatActivity {
     // Vistas
     private RecyclerView rvInsumos;
     private TextInputEditText etBuscar;
-    private MaterialButton btnBuscar, btnAgregar;
+    private MaterialButton btnBuscar, btnAgregar, btnRegistrarCompra;
 
     // Datos
     private InsumoAdapter adapter;
@@ -78,6 +80,7 @@ public class Inventario_Almacen extends AppCompatActivity {
         etBuscar = findViewById(R.id.etBuscarInsumo);
         btnBuscar = findViewById(R.id.btnBuscarInsumo);
         btnAgregar = findViewById(R.id.btnAgregarInsumo);
+        btnRegistrarCompra = findViewById(R.id.btnRegistrarCompra);
 
         // Botones de cada tarjeta: Actualizar stock / Eliminar
         adapter = new InsumoAdapter(new InsumoAdapter.OnInsumoAccion() {
@@ -104,6 +107,7 @@ public class Inventario_Almacen extends AppCompatActivity {
         });
 
         btnAgregar.setOnClickListener(v -> mostrarDialogoAgregar());
+        btnRegistrarCompra.setOnClickListener(v -> mostrarDialogoRegistrarCompra());
     }
 
     @Override
@@ -182,6 +186,79 @@ public class Inventario_Almacen extends AppCompatActivity {
     }
 
     // ====================================================================================== //
+    //  CARGA DE COMPRAS EN INVENTARIO (Spinner + Cantidad comprada)
+    // ====================================================================================== //
+    private void mostrarDialogoRegistrarCompra() {
+        List<Insumo> lista = dbHelper.obtenerTodosLosInsumos();
+        if (lista.isEmpty()) {
+            Toast.makeText(this, "Primero agrega al menos un insumo al almacén", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        LinearLayout form = crearFormulario();
+
+        String[] opcionesSpinner = new String[lista.size()];
+        for (int i = 0; i < lista.size(); i++) {
+            Insumo ins = lista.get(i);
+            opcionesSpinner[i] = ins.getNombre() + " (Disponible: "
+                    + formatearCantidad(ins.getStockActual()) + " " + ins.getUnidad() + ")";
+        }
+
+        Spinner spInsumos = crearSpinner(opcionesSpinner);
+        EditText etCantidadComprada = crearCampo("Cantidad comprada", DECIMAL);
+
+        spInsumos.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                Insumo seleccionado = lista.get(position);
+                etCantidadComprada.setHint("Cantidad comprada en " + seleccionado.getUnidad());
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {}
+        });
+
+        form.addView(crearEtiqueta("Selecciona el producto / insumo del inventario"));
+        form.addView(spInsumos);
+        form.addView(crearEtiqueta("Cantidad adquirida"));
+        form.addView(etCantidadComprada);
+
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle("🛒 Cargar compra al inventario")
+                .setView(envolverEnScroll(form))
+                .setPositiveButton("Sumar al stock", null)
+                .setNegativeButton("Cancelar", null)
+                .create();
+
+        dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            Double cantidad = leerDecimal(etCantidadComprada);
+            if (cantidad == null || cantidad <= 0) {
+                etCantidadComprada.setError("Ingresa una cantidad mayor a 0");
+                return;
+            }
+
+            Insumo seleccionado = lista.get(spInsumos.getSelectedItemPosition());
+            double stockAnterior = seleccionado.getStockActual();
+            double nuevoStock = Math.round((stockAnterior + cantidad) * 1000.0) / 1000.0;
+
+            if (!dbHelper.sumarStockInsumo(seleccionado.getId(), cantidad)) {
+                Toast.makeText(this, "No se pudo registrar la compra", Toast.LENGTH_LONG).show();
+                return;
+            }
+
+            Toast.makeText(this,
+                    "Compra registrada: " + seleccionado.getNombre() + " ("
+                            + formatearCantidad(stockAnterior) + " → "
+                            + formatearCantidad(nuevoStock) + " " + seleccionado.getUnidad() + ")",
+                    Toast.LENGTH_LONG).show();
+
+            dialog.dismiss();
+            cargarInsumos();
+        }));
+        dialog.show();
+    }
+
+    // ====================================================================================== //
     //  CREATE: Agregar insumo
     // ====================================================================================== //
     private void mostrarDialogoAgregar() {
@@ -205,7 +282,7 @@ public class Inventario_Almacen extends AppCompatActivity {
         AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle("➕ Agregar insumo")
                 .setView(envolverEnScroll(form))
-                .setPositiveButton("Guardar", null)   // se define abajo para no cerrar si hay errores
+                .setPositiveButton("Guardar", null)
                 .setNegativeButton("Cancelar", null)
                 .create();
 
@@ -331,7 +408,7 @@ public class Inventario_Almacen extends AppCompatActivity {
             } else {
                 nuevo = cantidad;
             }
-            nuevo = Math.round(nuevo * 1000.0) / 1000.0;   // evita 0.30000000000000004
+            nuevo = Math.round(nuevo * 1000.0) / 1000.0;
 
             if (!actualizarStock(insumo.getId(), nuevo, minimo)) {
                 Toast.makeText(this, "No se pudo actualizar el insumo", Toast.LENGTH_LONG).show();
@@ -479,12 +556,8 @@ public class Inventario_Almacen extends AppCompatActivity {
 
     // ====================================================================================== //
     //  VALIDACIÓN DE INVENTARIO (se llama desde la pantalla de pedidos)
-    //
-    //  Uso:  if (!Inventario_Almacen.hayStockSuficiente(this, dbHelper, mapaPedido)) return;
-    //  mapaPedido = id_producto -> cantidad pedida
     // ====================================================================================== //
 
-    /** Insumo que necesita el pedido: cuánto requiere vs. cuánto hay en el almacén. */
     static class Requerimiento {
         final String nombre;
         final String unidad;
@@ -500,17 +573,12 @@ public class Inventario_Almacen extends AppCompatActivity {
         double getFaltante() { return requerido - disponible; }
     }
 
-    /**
-     * Consulta Receta_Insumos (unida con Insumos) y suma lo que necesita TODO el pedido
-     * por insumo. Si dos productos usan la misma harina, se acumula.
-     */
     private static Map<Integer, Requerimiento> calcularRequerimientos(
             SQLiteDatabase db, Map<Integer, Integer> pedido) {
 
         Map<Integer, Requerimiento> requeridos = new LinkedHashMap<>();
         if (pedido == null || pedido.isEmpty()) return requeridos;
 
-        // IN (?, ?, ?) con un "?" por cada producto del pedido
         StringBuilder marcas = new StringBuilder();
         String[] args = new String[pedido.size()];
         int n = 0;
@@ -535,7 +603,7 @@ public class Inventario_Almacen extends AppCompatActivity {
             while (c.moveToNext()) {
                 int idProducto = c.getInt(0);
                 int idInsumo = c.getInt(1);
-                double porUnidad = c.getDouble(2);      // cantidad de insumo por 1 producto
+                double porUnidad = c.getDouble(2);
                 Integer cantidadPedida = pedido.get(idProducto);
                 if (cantidadPedida == null) continue;
 
@@ -552,14 +620,6 @@ public class Inventario_Almacen extends AppCompatActivity {
         return requeridos;
     }
 
-    /**
-     * Valida el pedido contra el inventario.
-     *
-     * @param activity   Activity que está guardando el pedido (necesaria para el diálogo)
-     * @param pedido     mapa id_producto -> cantidad pedida
-     * @return true si hay stock suficiente (se puede guardar); false si falta algo.
-     *         En ese caso ya mostró el diálogo y el pedido debe detenerse.
-     */
     public static boolean hayStockSuficiente(Context activity, DatabaseHelper dbHelper,
                                              Map<Integer, Integer> pedido) {
         List<Requerimiento> faltantes = new ArrayList<>();
@@ -591,10 +651,6 @@ public class Inventario_Almacen extends AppCompatActivity {
                 .show();
     }
 
-    /**
-     * (Opcional) Descuenta del inventario lo que consume el pedido. Llamar DENTRO de la
-     * transacción de guardado, con la misma "db" abierta con getWritableDatabase().
-     */
     public static void descontarStock(SQLiteDatabase db, Map<Integer, Integer> pedido) {
         for (Map.Entry<Integer, Requerimiento> e : calcularRequerimientos(db, pedido).entrySet()) {
             db.execSQL("UPDATE " + DatabaseHelper.TABLE_INSUMOS
@@ -640,7 +696,6 @@ public class Inventario_Almacen extends AppCompatActivity {
         double getStockActual() { return stockActual; }
         double getStockMinimo() { return stockMinimo; }
 
-        /** Stock crítico: la existencia es igual o menor al mínimo. */
         boolean esCritico() { return stockActual <= stockMinimo; }
     }
 
@@ -649,7 +704,6 @@ public class Inventario_Almacen extends AppCompatActivity {
     // ====================================================================================== //
     static class InsumoAdapter extends RecyclerView.Adapter<InsumoAdapter.ViewHolder> {
 
-        /** Acciones de los botones de cada tarjeta. */
         interface OnInsumoAccion {
             void onActualizar(Insumo insumo);
             void onEliminar(Insumo insumo);
@@ -663,13 +717,11 @@ public class Inventario_Almacen extends AppCompatActivity {
             this.listener = listener;
         }
 
-        /** Reemplaza la lista completa. Después llama a filtrar(...) para refrescar la vista. */
         void setInsumos(List<Insumo> nuevos) {
             todos.clear();
             todos.addAll(nuevos);
         }
 
-        /** Filtra por nombre o tipo, sin distinguir mayúsculas. */
         void filtrar(String texto) {
             String q = texto == null ? "" : texto.trim().toLowerCase(Locale.getDefault());
             visibles.clear();
@@ -702,12 +754,10 @@ public class Inventario_Almacen extends AppCompatActivity {
             h.tvStockActual.setText(formatear(i.getStockActual()));
             h.tvUnidad.setText(i.getUnidad());
 
-            // Alerta roja solo si el stock es crítico
             boolean critico = i.esCritico();
             h.tvAlerta.setVisibility(critico ? View.VISIBLE : View.GONE);
             h.tvStockActual.setTextColor(Color.parseColor(critico ? "#D32F2F" : "#2E7D32"));
 
-            // Botones de la tarjeta
             h.btnActualizar.setOnClickListener(v -> {
                 int pos = h.getAdapterPosition();
                 if (pos != RecyclerView.NO_POSITION && listener != null) {

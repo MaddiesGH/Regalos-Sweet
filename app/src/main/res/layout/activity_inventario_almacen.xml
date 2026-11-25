@@ -85,6 +85,20 @@
             app:backgroundTint="#FF8DA1"
             app:cornerRadius="12dp" />
 
+        <!-- BOTÓN REGISTRAR COMPRA DE INVENTARIO -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnRegistrarCompra"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="8dp"
+            android:text="🛒 Cargar compra de inventario"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            app:backgroundTint="#8B263E"
+            app:cornerRadius="12dp" />
+
     </LinearLayout>
 
     <!-- LISTA DE INSUMOS -->
