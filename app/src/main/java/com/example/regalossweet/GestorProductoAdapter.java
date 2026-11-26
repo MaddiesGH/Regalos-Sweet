@@ -4,6 +4,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
+
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -28,9 +29,8 @@ public class GestorProductoAdapter extends RecyclerView.Adapter<GestorProductoAd
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        // Usamos un layout simple de Android para listar el nombre, precio y categoría de forma segura
         View v = LayoutInflater.from(parent.getContext())
-                .inflate(android.R.layout.simple_list_item_2, parent, false);
+                .inflate(R.layout.item_producto_receta, parent, false);
         return new ViewHolder(v);
     }
 
@@ -42,8 +42,9 @@ public class GestorProductoAdapter extends RecyclerView.Adapter<GestorProductoAd
 
         // Al hacer clic en un producto de la lista, se ejecuta la acción de editar
         holder.itemView.setOnClickListener(v -> {
-            if (listener != null) {
-                listener.onEditar(p);
+            int pos = holder.getBindingAdapterPosition();
+            if (pos != RecyclerView.NO_POSITION && listener != null) {
+                listener.onEditar(lista.get(pos));
             }
         });
     }
@@ -58,8 +59,8 @@ public class GestorProductoAdapter extends RecyclerView.Adapter<GestorProductoAd
 
         ViewHolder(@NonNull View itemView) {
             super(itemView);
-            text1 = itemView.findViewById(android.R.id.text1);
-            text2 = itemView.findViewById(android.R.id.text2);
+            text1 = itemView.findViewById(R.id.tvNombrePrecioReceta);
+            text2 = itemView.findViewById(R.id.tvCategoriaReceta);
         }
     }
 }

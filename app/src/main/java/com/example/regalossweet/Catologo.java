@@ -1,17 +1,17 @@
 package com.example.regalossweet;
 
-import androidx.annotation.NonNull;
+import android.os.Bundle;
+import android.text.InputType;
+import android.widget.ArrayAdapter;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.Spinner;
+import android.widget.Toast;
+
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
-
-import android.os.Bundle;
-import android.view.View;
-import android.widget.ArrayAdapter;
-import android.widget.EditText;
-import android.widget.Spinner;
-import android.widget.Toast;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.tabs.TabLayout;
@@ -23,12 +23,11 @@ public class Catologo extends AppCompatActivity {
 
     private TabLayout tabLayoutCategorias;
     private RecyclerView rvProductosCatalogo;
-
+    private FloatingActionButton fabAgregarProducto;
     private DatabaseHelper dbHelper;
     private GestorProductoAdapter adapter;
-    private List<Producto> listaProductos;
+    private final List<Producto> listaProductos = new ArrayList<>();
 
-    // Las 7 categorías exactas del TabLayout
     private final String[] categoriasNombres = {
             "Comida rápida",
             "Postres",
@@ -45,18 +44,15 @@ public class Catologo extends AppCompatActivity {
         setContentView(R.layout.activity_catologo);
 
         dbHelper = new DatabaseHelper(this);
-        listaProductos = new ArrayList<>();
 
-        // Vinculación con los IDs reales de tu XML
         tabLayoutCategorias = findViewById(R.id.tabLayoutCategorias);
         rvProductosCatalogo = findViewById(R.id.rvProductosCatalogo);
+        fabAgregarProducto = findViewById(R.id.fabAgregarProducto);
 
         rvProductosCatalogo.setLayoutManager(new LinearLayoutManager(this));
 
-        // Cargar los productos de la primera pestaña por defecto ("Comida rápida")
         cargarProductosPorCategoria(categoriasNombres[0]);
 
-        // Listener para cambiar de categoría al hacer clic en las pestañas
         tabLayoutCategorias.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
             @Override
             public void onTabSelected(TabLayout.Tab tab) {
@@ -72,6 +68,10 @@ public class Catologo extends AppCompatActivity {
             @Override
             public void onTabReselected(TabLayout.Tab tab) {}
         });
+
+        if (fabAgregarProducto != null) {
+            fabAgregarProducto.setOnClickListener(v -> mostrarDialogoFormulario(null));
+        }
     }
 
     private void cargarProductosPorCategoria(String categoria) {
@@ -81,7 +81,7 @@ public class Catologo extends AppCompatActivity {
         adapter = new GestorProductoAdapter(listaProductos, new GestorProductoAdapter.OnProductoListener() {
             @Override
             public void onEditar(Producto producto) {
-                mostrarDialogoFormulario(producto); // Editar o eliminar producto existente
+                mostrarDialogoFormulario(producto);
             }
 
             @Override
@@ -110,10 +110,15 @@ public class Catologo extends AppCompatActivity {
 
         EditText etPrecio = new EditText(this);
         etPrecio.setHint("Precio estándar");
-        etPrecio.setInputType(android.text.InputType.TYPE_CLASS_NUMBER | android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        etPrecio.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
 
         Spinner spCat = new Spinner(this);
-        ArrayAdapter<String> catAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, categoriasNombres);
+        ArrayAdapter<String> catAdapter = new ArrayAdapter<>(
+                this,
+                android.R.layout.simple_spinner_item,
+                categoriasNombres
+        );
+        catAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spCat.setAdapter(catAdapter);
 
         if (productoExistente != null) {
@@ -126,13 +131,14 @@ public class Catologo extends AppCompatActivity {
                 }
             }
         } else {
-            // Seleccionar en el diálogo la categoría de la pestaña activa actual
             int tabIndex = tabLayoutCategorias.getSelectedTabPosition();
-            spCat.setSelection(tabIndex);
+            if (tabIndex >= 0 && tabIndex < categoriasNombres.length) {
+                spCat.setSelection(tabIndex);
+            }
         }
 
-        android.widget.LinearLayout layout = new android.widget.LinearLayout(this);
-        layout.setOrientation(android.widget.LinearLayout.VERTICAL);
+        LinearLayout layout = new LinearLayout(this);
+        layout.setOrientation(LinearLayout.VERTICAL);
         layout.setPadding(50, 40, 50, 40);
         layout.addView(etNombre);
         layout.addView(etPrecio);
@@ -151,7 +157,13 @@ public class Catologo extends AppCompatActivity {
                 return;
             }
 
-            double precio = Double.parseDouble(precioStr);
+            double precio;
+            try {
+                precio = Double.parseDouble(precioStr);
+            } catch (NumberFormatException e) {
+                Toast.makeText(this, "Ingresa un precio válido", Toast.LENGTH_SHORT).show();
+                return;
+            }
 
             if (productoExistente == null) {
                 dbHelper.insertarProducto(nombre, categoria, precio);
@@ -166,12 +178,20 @@ public class Catologo extends AppCompatActivity {
         if (productoExistente != null) {
             builder.setNeutralButton("Dar de baja", (dialog, which) -> {
                 dbHelper.eliminarProducto(productoExistente.getId());
-                Toast.makeText(this, "Producto dado de baja", Toast.LENGTH_SHORT).show();
+                Toast.makeText(Catologo.this, "Producto dado de baja", Toast.LENGTH_SHORT).show();
                 recargarCategoriaActual();
             });
         }
 
         builder.setNegativeButton("Cancelar", null);
         builder.show();
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (dbHelper != null) {
+            dbHelper.close();
+        }
     }
 }

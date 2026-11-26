@@ -34,7 +34,7 @@
             android:layout_weight="1"
             android:paddingStart="8dp"
             android:paddingEnd="8dp"
-            android:textColor="#333333"
+            android:textColor="#111111"
             android:textSize="14sp"
             tools:text="Cacao en Polvo" />
 

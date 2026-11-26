@@ -200,9 +200,7 @@ public class Pedido_Personalizado extends Activity {
                 "Desayunos",
                 "Regalos",
                 "Ramos",
-                "Postres",
-                "Bocadillos",
-                "Comida rápida"
+                "Bocadillos"
         };
 
         ArrayAdapter<String> adapterCategorias =
@@ -1021,9 +1019,12 @@ public class Pedido_Personalizado extends Activity {
         if (guardadoCompleto) {
             Toast.makeText(this, "Pedido especial guardado correctamente", Toast.LENGTH_LONG).show();
             ProgramadorNotificaciones.programarAlarma(this, cliente, fecha, hora);
-            limpiarFormulario();
-        } else {
-            Toast.makeText(this, "No se pudo guardar el pedido y sus detalles", Toast.LENGTH_LONG).show();
+
+            // Regresar al MainActivity
+            Intent intent = new Intent(Pedido_Personalizado.this, MainActivity.class);
+            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            startActivity(intent);
+            finish();
         }
     }
 

@@ -60,7 +60,7 @@ public class PedidoAdapter extends RecyclerView.Adapter<PedidoAdapter.PedidoView
         public PedidoViewHolder(@NonNull View itemView) {
             super(itemView);
             tvCliente = itemView.findViewById(R.id.tvClienteItem);
-            tvCategoria = itemView.findViewById(R.id.tvCategoriaItem);
+
             tvFechaHora = itemView.findViewById(R.id.tvFechaHoraItem);
             tvTotal = itemView.findViewById(R.id.tvTotalItem);
             btnVerDetalle = itemView.findViewById(R.id.btnVerDetalleItem); // Asegúrate de que el botón en item_pedido.xml tenga este ID

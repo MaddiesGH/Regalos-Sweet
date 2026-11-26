@@ -19,7 +19,7 @@
             android:id="@+id/tvTituloPedidoEspecial"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="💌 Pedido Especial"
+            android:text="🎨 Pedido Especial"
             android:textColor="#8B263E"
             android:textSize="22sp"
             android:textStyle="bold" />
@@ -29,7 +29,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="Personalización detallada para Pasteles, Desayunos, Regalos, Bocadillo y Ramos."
+            android:text="Personalización detallada para Pasteles, Desayunos, Regalos, Bocadillos y Ramos."
             android:textColor="#666666"
             android:textSize="14sp" />
 
@@ -53,7 +53,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="12dp"
-                    android:text="👤 Cliente y Entrega"
+                    android:text="Cliente y Entrega"
                     android:textColor="#8B263E"
                     android:textSize="16sp"
                     android:textStyle="bold" />
@@ -64,14 +64,16 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="8dp"
-                    android:hint="Nombre del Cliente">
+                    android:hint="Nombre del Cliente"
+                    app:hintTextColor="#8B263E">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etNombreClienteEspecial"
                         android:layout_width="match_parent"
-                        android:textColor="@android:color/darker_gray"
                         android:layout_height="wrap_content"
-                        android:inputType="textPersonName" />
+                        android:inputType="textPersonName"
+                        android:textColor="#222222"
+                        android:textColorHint="#4A4A4A" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <!-- Teléfono -->
@@ -80,14 +82,16 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="8dp"
-                    android:hint="Teléfono de Contacto">
+                    android:hint="Teléfono de Contacto"
+                    app:hintTextColor="#8B263E">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etTelefonoClienteEspecial"
-                        android:textColor="@android:color/darker_gray"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:inputType="phone" />
+                        android:inputType="phone"
+                        android:textColor="#222222"
+                        android:textColorHint="#4A4A4A" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <!-- Dirección de Entrega -->
@@ -96,14 +100,16 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="8dp"
-                    android:hint="Dirección de Entrega">
+                    android:hint="Dirección de Entrega"
+                    app:hintTextColor="#8B263E">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etDireccionEntregaEspecial"
                         android:layout_width="match_parent"
-                        android:textColor="@android:color/darker_gray"
                         android:layout_height="wrap_content"
-                        android:inputType="textPostalAddress" />
+                        android:inputType="textPostalAddress"
+                        android:textColor="#222222"
+                        android:textColorHint="#4A4A4A" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <!-- Fecha y Hora de Entrega -->
@@ -118,15 +124,17 @@
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="4dp"
                         android:layout_weight="1"
-                        android:hint="Fecha Evento/Entrega">
+                        android:hint="Fecha Evento/Entrega"
+                        app:hintTextColor="#8B263E">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/etFechaEntregaEspecial"
                             android:layout_width="match_parent"
-                            android:textColor="@android:color/darker_gray"
                             android:layout_height="wrap_content"
                             android:focusable="false"
-                            android:inputType="date" />
+                            android:inputType="date"
+                            android:textColor="#222222"
+                            android:textColorHint="#4A4A4A" />
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <com.google.android.material.textfield.TextInputLayout
@@ -135,18 +143,19 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="4dp"
                         android:layout_weight="1"
-                        android:hint="Hora Entrega">
+                        android:hint="Hora Entrega"
+                        app:hintTextColor="#8B263E">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/etHoraEntregaEspecial"
-                            android:textColor="@android:color/darker_gray"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:focusable="false"
-                            android:inputType="time" />
+                            android:inputType="time"
+                            android:textColor="#222222"
+                            android:textColorHint="#4A4A4A" />
                     </com.google.android.material.textfield.TextInputLayout>
                 </LinearLayout>
-
             </LinearLayout>
         </androidx.cardview.widget.CardView>
 
@@ -169,7 +178,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="12dp"
-                    android:text="🎂 Detalles de Personalización"
+                    android:text="Detalles de Personalización"
                     android:textColor="#8B263E"
                     android:textSize="16sp"
                     android:textStyle="bold" />
@@ -187,12 +196,10 @@
                     android:layout_width="match_parent"
                     android:layout_height="48dp"
                     android:layout_marginTop="4dp"
-                    android:background="@drawable/bg_card_sweet"
-                    android:textColor="@android:color/black"
                     android:layout_marginBottom="8dp"
-                     />
+                    android:background="@drawable/bg_card_sweet" />
 
-                <!-- Campos específicos de la categoría seleccionada -->
+                <!-- Campos específicos de la categoría -->
                 <LinearLayout
                     android:id="@+id/layoutCamposDinamicos"
                     android:layout_width="match_parent"
@@ -208,14 +215,15 @@
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="8dp"
                     android:hint="Sabor de Pan / Base (ej: Vainilla, Chocolate, Red Velvet)"
-                    android:textColor="@android:color/darker_gray">
+                    app:hintTextColor="#8B263E">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etSaborPan"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:inputType="text"
-                        android:textColor="@android:color/darker_gray" />
+                        android:textColor="#222222"
+                        android:textColorHint="#4A4A4A" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <!-- Relleno / Contenido -->
@@ -226,14 +234,15 @@
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="8dp"
                     android:hint="Relleno / Contenido (ej: Nutella con Fresa, Chocolates)"
-                    android:textColor="@android:color/darker_gray">
+                    app:hintTextColor="#8B263E">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etRelleno"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:inputType="text"
-                        android:textColor="@android:color/darker_gray" />
+                        android:textColor="#222222"
+                        android:textColorHint="#4A4A4A" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <!-- Temática / Estilo / Tamaño -->
@@ -244,14 +253,15 @@
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="8dp"
                     android:hint="Tema / Tamaño / Porciones (ej: 20 personas, Flores amarillas)"
-                    android:textColor="@android:color/darker_gray">
+                    app:hintTextColor="#8B263E">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etTematica"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:inputType="text"
-                        android:textColor="@android:color/darker_gray" />
+                        android:textColor="#222222"
+                        android:textColorHint="#4A4A4A" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <!-- Mensaje Dedicatorio o Leyenda -->
@@ -262,7 +272,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="12dp"
                     android:hint="Mensaje o Leyenda en Tarjeta/Pastel"
-                    android:textColor="@android:color/darker_gray">
+                    app:hintTextColor="#8B263E">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etMensajeDedicatoria"
@@ -271,7 +281,8 @@
                         android:gravity="top"
                         android:inputType="textMultiLine"
                         android:lines="2"
-                        android:textColor="@android:color/darker_gray" />
+                        android:textColor="#222222"
+                        android:textColorHint="#4A4A4A" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <!-- SECCIÓN PARA SUBIR / VISUALIZAR FOTO DE REFERENCIA -->
@@ -308,7 +319,6 @@
                         android:textColor="#8B263E"
                         app:strokeColor="#8B263E" />
                 </LinearLayout>
-
             </LinearLayout>
         </androidx.cardview.widget.CardView>
 
@@ -331,7 +341,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="12dp"
-                    android:text="💵 Cotización y Anticipo (50%)"
+                    android:text="Cotización y Anticipo (50%)"
                     android:textColor="#8B263E"
                     android:textSize="16sp"
                     android:textStyle="bold" />
@@ -342,13 +352,16 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="8dp"
-                    android:hint="Precio Acordado / Cotizado ($)">
+                    android:hint="Precio Acordado / Cotizado ($)"
+                    app:hintTextColor="#8B263E">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etPrecioTotalEspecial"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:inputType="numberDecimal" />
+                        android:inputType="numberDecimal"
+                        android:textColor="#222222"
+                        android:textColorHint="#4A4A4A" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <!-- Método de Pago -->
@@ -372,13 +385,16 @@
                     style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="Anticipo Recibido ($)">
+                    android:hint="Anticipo Recibido ($)"
+                    app:hintTextColor="#8B263E">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etAnticipoEspecial"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:inputType="numberDecimal" />
+                        android:inputType="numberDecimal"
+                        android:textColor="#222222"
+                        android:textColorHint="#4A4A4A" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <!-- Resumen de Saldo -->

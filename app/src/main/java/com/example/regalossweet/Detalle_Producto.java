@@ -44,10 +44,8 @@ public class Detalle_Producto extends AppCompatActivity {
         dbHelper = new DatabaseHelper(this);
         listaInsumosDetalle = new ArrayList<>();
 
-        // Obtener el ID del producto enviado por el Intent
         idProducto = getIntent().getIntExtra("id_producto", -1);
 
-        // Vincular vistas con el XML
         btnVolverCatalogo = findViewById(R.id.btnVolverCatalogo);
         btnEliminarProducto = findViewById(R.id.btnEliminarProducto);
         ivDetalleImagen = findViewById(R.id.ivDetalleImagen);
@@ -61,7 +59,6 @@ public class Detalle_Producto extends AppCompatActivity {
         Button btnEditarProducto = findViewById(R.id.btnEditarProducto);
         btnEditarProducto.setOnClickListener(v -> mostrarDialogoEditarProducto());
 
-        // Configuramos el adaptador con los eventos de editar y eliminar
         adapterInsumos = new DetalleInsumoAdapter(listaInsumosDetalle, new DetalleInsumoAdapter.OnDetalleListener() {
             @Override
             public void onEditar(InsumoRecetaDetalle item) {
@@ -75,10 +72,8 @@ public class Detalle_Producto extends AppCompatActivity {
         });
         rvDetalleInsumos.setAdapter(adapterInsumos);
 
-        // Botón para volver atrás
         btnVolverCatalogo.setOnClickListener(v -> finish());
 
-        // Botón eliminar producto del catálogo
         btnEliminarProducto.setOnClickListener(v -> {
             if (idProducto != -1) {
                 boolean eliminado = dbHelper.eliminarProducto(idProducto);
@@ -91,7 +86,6 @@ public class Detalle_Producto extends AppCompatActivity {
             }
         });
 
-        // Cargar información del producto y sus insumos
         if (idProducto != -1) {
             cargarDatosProducto();
             cargarInsumosReceta();
@@ -103,7 +97,10 @@ public class Detalle_Producto extends AppCompatActivity {
 
     private void cargarDatosProducto() {
         SQLiteDatabase db = dbHelper.getReadableDatabase();
-        Cursor c = db.rawQuery("SELECT * FROM " + DatabaseHelper.TABLE_PRODUCTOS + " WHERE " + DatabaseHelper.COL_PROD_ID + " = ?", new String[]{String.valueOf(idProducto)});
+        Cursor c = db.rawQuery(
+                "SELECT * FROM " + DatabaseHelper.TABLE_PRODUCTOS + " WHERE " + DatabaseHelper.COL_PROD_ID + " = ?",
+                new String[]{String.valueOf(idProducto)}
+        );
         if (c.moveToFirst()) {
             String nombre = c.getString(c.getColumnIndexOrThrow(DatabaseHelper.COL_PROD_NOMBRE));
             String categoria = c.getString(c.getColumnIndexOrThrow(DatabaseHelper.COL_PROD_CATEGORIA));
@@ -121,8 +118,11 @@ public class Detalle_Producto extends AppCompatActivity {
         listaInsumosDetalle.clear();
         SQLiteDatabase db = dbHelper.getReadableDatabase();
 
-        // Consulta que incluye el ID de la receta (COL_REC_ID) para permitir modificaciones directas
-        String sql = "SELECT r." + DatabaseHelper.COL_REC_ID + ", i." + DatabaseHelper.COL_INS_NOMBRE + ", r." + DatabaseHelper.COL_REC_CANTIDAD + ", i." + DatabaseHelper.COL_INS_UNIDAD
+        String sql = "SELECT r." + DatabaseHelper.COL_REC_ID
+                + ", i." + DatabaseHelper.COL_INS_NOMBRE
+                + ", r." + DatabaseHelper.COL_REC_CANTIDAD
+                + ", i." + DatabaseHelper.COL_INS_UNIDAD
+                + ", i." + DatabaseHelper.COL_INS_TIPO
                 + " FROM " + DatabaseHelper.TABLE_RECETA_INSUMOS + " r"
                 + " INNER JOIN " + DatabaseHelper.TABLE_INSUMOS + " i ON r." + DatabaseHelper.COL_REC_INS_ID + " = i." + DatabaseHelper.COL_INS_ID
                 + " WHERE r." + DatabaseHelper.COL_REC_PROD_ID + " = ?";
@@ -134,7 +134,8 @@ public class Detalle_Producto extends AppCompatActivity {
                 String nombreInsumo = c.getString(1);
                 double cantidad = c.getDouble(2);
                 String unidad = c.getString(3);
-                listaInsumosDetalle.add(new InsumoRecetaDetalle(idReceta, nombreInsumo, cantidad, unidad));
+                String tipo = c.getString(4);
+                listaInsumosDetalle.add(new InsumoRecetaDetalle(idReceta, nombreInsumo, cantidad, unidad, tipo));
             }
         } finally {
             c.close();
@@ -200,12 +201,14 @@ public class Detalle_Producto extends AppCompatActivity {
         String nombre;
         double cantidad;
         String unidad;
+        String tipo;
 
-        public InsumoRecetaDetalle(int idReceta, String nombre, double cantidad, String unidad) {
+        public InsumoRecetaDetalle(int idReceta, String nombre, double cantidad, String unidad, String tipo) {
             this.idReceta = idReceta;
             this.nombre = nombre;
             this.cantidad = cantidad;
             this.unidad = unidad;
+            this.tipo = tipo;
         }
     }
 
@@ -226,20 +229,20 @@ public class Detalle_Producto extends AppCompatActivity {
         @NonNull
         @Override
         public ViewHolderDetalle onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-            View v = LayoutInflater.from(parent.getContext()).inflate(android.R.layout.simple_list_item_2, parent, false);
+            View v = LayoutInflater.from(parent.getContext())
+                    .inflate(R.layout.item_detalle_insumo, parent, false);
             return new ViewHolderDetalle(v);
         }
 
         @Override
         public void onBindViewHolder(@NonNull ViewHolderDetalle holder, int position) {
             InsumoRecetaDetalle item = lista.get(position);
-            holder.text1.setText("• " + item.nombre);
-            holder.text2.setText("Cantidad: " + item.cantidad + " " + item.unidad + " (Toca para editar | Mantén presionado para borrar)");
 
-            // Tocar para editar cantidad
+            holder.tvIcono.setText("Empaque".equalsIgnoreCase(item.tipo) ? "📦" : "🍫");
+            holder.tvNombre.setText(item.nombre);
+            holder.tvCantidad.setText(String.format(Locale.getDefault(), "%.3f %s", item.cantidad, item.unidad));
+
             holder.itemView.setOnClickListener(v -> listener.onEditar(item));
-
-            // Mantener presionado para eliminar insumo de la receta
             holder.itemView.setOnLongClickListener(v -> {
                 listener.onEliminar(item);
                 return true;
@@ -252,20 +255,21 @@ public class Detalle_Producto extends AppCompatActivity {
         }
 
         public static class ViewHolderDetalle extends RecyclerView.ViewHolder {
-            TextView text1, text2;
+            TextView tvIcono, tvNombre, tvCantidad;
 
             public ViewHolderDetalle(@NonNull View itemView) {
                 super(itemView);
-                text1 = itemView.findViewById(android.R.id.text1);
-                text2 = itemView.findViewById(android.R.id.text2);
+                tvIcono = itemView.findViewById(R.id.tvIconoInsumoDetalle);
+                tvNombre = itemView.findViewById(R.id.tvNombreInsumoDetalle);
+                tvCantidad = itemView.findViewById(R.id.tvCantidadInsumoDetalle);
             }
         }
     }
+
     private void mostrarDialogoEditarProducto() {
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         builder.setTitle("✏️ Editar Producto");
 
-        // Creamos un diseño lineal con campos de texto para Nombre, Categoría y Precio
         android.widget.LinearLayout layout = new android.widget.LinearLayout(this);
         layout.setOrientation(android.widget.LinearLayout.VERTICAL);
         layout.setPadding(50, 40, 50, 40);
@@ -277,7 +281,6 @@ public class Detalle_Producto extends AppCompatActivity {
 
         final EditText etCategoria = new EditText(this);
         etCategoria.setHint("Categoría");
-        // Extraemos el texto quitando el prefijo "Categoría: "
         String catActual = tvDetalleCategoria.getText().toString().replace("Categoría: ", "");
         etCategoria.setText(catActual);
         layout.addView(etCategoria);
@@ -285,7 +288,6 @@ public class Detalle_Producto extends AppCompatActivity {
         final EditText etPrecio = new EditText(this);
         etPrecio.setHint("Precio ($)");
         etPrecio.setInputType(android.text.InputType.TYPE_CLASS_NUMBER | android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL);
-        // Extraemos solo el número del precio actual
         String precioActual = tvDetallePrecio.getText().toString().replaceAll("[^0-9.]", "");
         etPrecio.setText(precioActual);
         layout.addView(etPrecio);
@@ -304,9 +306,8 @@ public class Detalle_Producto extends AppCompatActivity {
 
             double nuevoPrecio = Double.parseDouble(nuevoPrecioStr);
 
-            // Actualizamos en la base de datos
             SQLiteDatabase db = dbHelper.getWritableDatabase();
-            android.content.ContentValues cv = new android.content.ContentValues();
+            ContentValues cv = new ContentValues();
             cv.put(DatabaseHelper.COL_PROD_NOMBRE, nuevoNombre);
             cv.put(DatabaseHelper.COL_PROD_CATEGORIA, nuevaCategoria);
             cv.put(DatabaseHelper.COL_PROD_PRECIO, nuevoPrecio);
@@ -316,7 +317,7 @@ public class Detalle_Producto extends AppCompatActivity {
 
             if (filas > 0) {
                 Toast.makeText(this, "Producto actualizado con éxito ✔️", Toast.LENGTH_SHORT).show();
-                cargarDatosProducto(); // Recarga la vista con los nuevos datos
+                cargarDatosProducto();
             } else {
                 Toast.makeText(this, "Error al actualizar el producto", Toast.LENGTH_SHORT).show();
             }

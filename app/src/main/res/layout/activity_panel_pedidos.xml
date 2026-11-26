@@ -42,15 +42,6 @@
         android:textColor="#666666"
         android:textSize="14sp" />
 
-    <Spinner
-        android:id="@+id/spinnerFiltroCategorias"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:minHeight="48dp"
-        android:layout_marginBottom="16dp"
-        android:background="@drawable/bg_card_sweet"
-        android:padding="12dp" />
-
     <!-- Lista de pedidos registrados -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvPedidosRegistrados"

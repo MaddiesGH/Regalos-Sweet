@@ -7,6 +7,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
 import android.content.ContentValues;
+import android.content.Intent;
 import android.database.sqlite.SQLiteDatabase;
 import android.os.Bundle;
 import android.text.Editable;
@@ -22,8 +23,10 @@ import com.google.android.material.textfield.TextInputEditText;
 
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 public class Pedido_Rapido extends AppCompatActivity {
 
@@ -102,12 +105,23 @@ public class Pedido_Rapido extends AppCompatActivity {
 
     private void cargarProductos() {
         listaProductos.clear();
-        listaProductos.addAll(dbHelper.obtenerProductosPorCategoria("Comida rápida", "Bocadillos"));
 
+        List<Producto> encontrados =
+                dbHelper.obtenerProductosPorCategoria("Comida rápida", "Postres");
+
+        android.util.Log.d("PEDIDO", "Encontrados: " + encontrados.size());
+        for (Producto p : encontrados) {
+            android.util.Log.d("PEDIDO", p.getId() + " | " + p.getNombre()
+                    + " | categoria=[" + p.getCategoria() + "]");
+        }
+
+        listaProductos.addAll(encontrados);
         adapter = new ProductoAdapter(listaProductos, this::recalcularTotales);
         rvProductos.setAdapter(adapter);
         recalcularTotales();
     }
+
+
 
     private void configurarListeners() {
         etAnticipo.addTextChangedListener(new TextWatcher() {
@@ -132,7 +146,11 @@ public class Pedido_Rapido extends AppCompatActivity {
 
     private double parseDouble(String s) {
         if (s == null || s.isEmpty()) return 0;
-        try { return Double.parseDouble(s); } catch (NumberFormatException e) { return 0; }
+        try {
+            return Double.parseDouble(s);
+        } catch (NumberFormatException e) {
+            return 0;
+        }
     }
 
     private void guardarPedido() {
@@ -142,13 +160,35 @@ public class Pedido_Rapido extends AppCompatActivity {
         String fecha = text(etFecha);
         String hora = text(etHora);
 
-        if (nombre.isEmpty()) { etNombre.setError("Requerido"); return; }
+        if (nombre.isEmpty()) {
+            etNombre.setError("Requerido");
+            return;
+        }
         if (fecha.isEmpty() || hora.isEmpty()) {
             Toast.makeText(this, "Completa fecha y hora", Toast.LENGTH_SHORT).show();
             return;
         }
         if (adapter == null || adapter.getTotal() <= 0) {
             Toast.makeText(this, "Selecciona al menos un producto", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        // Construir mapa (id_producto -> cantidad) para validar stock en almacén
+        Map<Integer, Integer> mapaPedido = new LinkedHashMap<>();
+        List<Producto> productos = adapter.getProductos();
+        int[] cantidades = adapter.getCantidades();
+        boolean[] seleccion = adapter.getSeleccionados();
+
+        for (int i = 0; i < productos.size(); i++) {
+            if (seleccion[i] && cantidades[i] > 0) {
+                int idProd = productos.get(i).getId();
+                int actual = mapaPedido.containsKey(idProd) ? mapaPedido.get(idProd) : 0;
+                mapaPedido.put(idProd, actual + cantidades[i]);
+            }
+        }
+
+        // Verificar si hay insumos suficientes antes de registrar
+        if (!Inventario_Almacen.hayStockSuficiente(this, dbHelper, mapaPedido)) {
             return;
         }
 
@@ -182,10 +222,6 @@ public class Pedido_Rapido extends AppCompatActivity {
                 return;
             }
 
-            List<Producto> productos = adapter.getProductos();
-            int[] cantidades = adapter.getCantidades();
-            boolean[] seleccion = adapter.getSeleccionados();
-
             for (int i = 0; i < productos.size(); i++) {
                 if (seleccion[i] && cantidades[i] > 0) {
                     Producto p = productos.get(i);
@@ -198,13 +234,19 @@ public class Pedido_Rapido extends AppCompatActivity {
                     det.put(DatabaseHelper.COL_DET_PRECIO, p.getPrecio());
                     det.put(DatabaseHelper.COL_DET_SUBTOTAL, subtotal);
                     det.put(DatabaseHelper.COL_DET_NOTAS, notas);
-
                     db.insert(DatabaseHelper.TABLE_DETALLE_PEDIDO, null, det);
                 }
             }
 
+            // Descontar insumos consumidos en la misma transacción
+            Inventario_Almacen.descontarStock(db, mapaPedido);
+
             db.setTransactionSuccessful();
-            Toast.makeText(this, "Pedido registrado ✅", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "Pedido registrado", Toast.LENGTH_LONG).show();
+
+            Intent intent = new Intent(Pedido_Rapido.this, MainActivity.class);
+            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            startActivity(intent);
             finish();
         } catch (Exception e) {
             Toast.makeText(this, "Error: " + e.getMessage(), Toast.LENGTH_LONG).show();
@@ -216,5 +258,21 @@ public class Pedido_Rapido extends AppCompatActivity {
 
     private String text(EditText et) {
         return et.getText() != null ? et.getText().toString().trim() : "";
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (dbHelper != null) {
+            dbHelper.close();
+        }
+
+
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        cargarProductos();
     }
 }

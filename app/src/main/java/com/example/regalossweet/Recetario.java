@@ -1,13 +1,12 @@
 package com.example.regalossweet;
 
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
-
 import android.content.Intent;
 import android.os.Bundle;
 import android.widget.LinearLayout;
-import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -16,10 +15,9 @@ public class Recetario extends AppCompatActivity {
 
     private LinearLayout cardAsignarInsumos;
     private RecyclerView rvListaProductosReceta;
-
     private DatabaseHelper dbHelper;
     private GestorProductoAdapter adapter;
-    private List<Producto> listaProductos;
+    private final List<Producto> listaProductos = new ArrayList<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -27,15 +25,11 @@ public class Recetario extends AppCompatActivity {
         setContentView(R.layout.activity_recetario);
 
         dbHelper = new DatabaseHelper(this);
-        listaProductos = new ArrayList<>();
 
-        // Vinculación de vistas con los IDs de tu XML
         cardAsignarInsumos = findViewById(R.id.cardAsignarInsumos);
         rvListaProductosReceta = findViewById(R.id.rvListaProductosReceta);
-
         rvListaProductosReceta.setLayoutManager(new LinearLayoutManager(this));
 
-        // 1. Clic en la tarjeta de "Asignar Insumos" (Abre la nueva actividad de asignación)
         if (cardAsignarInsumos != null) {
             cardAsignarInsumos.setOnClickListener(v -> {
                 Intent intent = new Intent(Recetario.this, AsignarInsumosActivity.class);
@@ -43,14 +37,12 @@ public class Recetario extends AppCompatActivity {
             });
         }
 
-        // 2. Cargar los productos para la sección de consulta
         cargarProductosRecetario();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        // Recargamos la lista por si se añadieron nuevos productos o recetas recientemente
         cargarProductosRecetario();
     }
 
@@ -61,7 +53,6 @@ public class Recetario extends AppCompatActivity {
         adapter = new GestorProductoAdapter(listaProductos, new GestorProductoAdapter.OnProductoListener() {
             @Override
             public void onEditar(Producto producto) {
-                // Al hacer clic en un producto, abrimos su ficha detallada pasando el ID
                 Intent intent = new Intent(Recetario.this, Detalle_Producto.class);
                 intent.putExtra("id_producto", producto.getId());
                 startActivity(intent);
@@ -74,5 +65,13 @@ public class Recetario extends AppCompatActivity {
         });
 
         rvListaProductosReceta.setAdapter(adapter);
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (dbHelper != null) {
+            dbHelper.close();
+        }
     }
 }

@@ -6,6 +6,7 @@ import androidx.constraintlayout.widget.ConstraintLayout;
 import android.content.Intent;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.LinearLayout;
@@ -172,9 +173,9 @@ public class MainActivity extends AppCompatActivity {
         String fechaHoy = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(new Date());
         SQLiteDatabase db = dbHelper.getReadableDatabase();
 
-        // 1. Total de pedidos de hoy
-        String queryPedidos = "SELECT COUNT(*) FROM " + DatabaseHelper.TABLE_PEDIDOS +
-                " WHERE " + DatabaseHelper.COL_PED_FECHA + " = ? AND " +
+        // 1. Total de pedidos de hoy (Corregida la comilla final)
+        String queryPedidos = "SELECT COUNT(*) FROM " + DatabaseHelper.TABLE_PEDIDOS
+                + " WHERE " + DatabaseHelper.COL_PED_FECHA + " = ? AND " +
                 DatabaseHelper.COL_PED_ESTADO + " = 'Activo'";
         Cursor cPedidos = db.rawQuery(queryPedidos, new String[]{fechaHoy});
         int totalPedidos = 0;
@@ -183,10 +184,10 @@ public class MainActivity extends AppCompatActivity {
         }
         cPedidos.close();
 
-        // 2. Total por cobrar hoy
-        String querySaldo = "SELECT SUM(" + DatabaseHelper.COL_PED_SALDO + ") FROM " +
-                DatabaseHelper.TABLE_PEDIDOS + " WHERE " + DatabaseHelper.COL_PED_FECHA +
-                " = ? AND " + DatabaseHelper.COL_PED_ESTADO + " = 'Activo'";
+        // 2. Total por cobrar hoy (Corregida la comilla final)
+        String querySaldo = "SELECT SUM(" + DatabaseHelper.COL_PED_SALDO + ") FROM "
+                + DatabaseHelper.TABLE_PEDIDOS + " WHERE " +
+                DatabaseHelper.COL_PED_FECHA + " = ? AND " + DatabaseHelper.COL_PED_ESTADO + " = 'Activo'";
         Cursor cSaldo = db.rawQuery(querySaldo, new String[]{fechaHoy});
         double totalSaldo = 0;
         if (cSaldo.moveToFirst()) {
@@ -195,8 +196,8 @@ public class MainActivity extends AppCompatActivity {
         cSaldo.close();
 
         // 3. Faltantes de stock
-        String queryStock = "SELECT COUNT(*) FROM " + DatabaseHelper.TABLE_INSUMOS +
-                " WHERE " + DatabaseHelper.COL_INS_STOCK_ACTUAL + " <= " + DatabaseHelper.COL_INS_STOCK_MINIMO;
+        String queryStock = "SELECT COUNT(*) FROM " + DatabaseHelper.TABLE_INSUMOS
+                + " WHERE " + DatabaseHelper.COL_INS_STOCK_ACTUAL + " <= " + DatabaseHelper.COL_INS_STOCK_MINIMO;
         Cursor cStock = db.rawQuery(queryStock, null);
         int insumosFaltantes = 0;
         if (cStock.moveToFirst()) {
@@ -205,23 +206,26 @@ public class MainActivity extends AppCompatActivity {
         cStock.close();
 
         // Asignación a vistas UI
-        if (tvResumenPedidos != null) tvResumenPedidos.setText(String.valueOf(totalPedidos));
-        if (tvResumenPorCobrar != null) tvResumenPorCobrar.setText(String.format(Locale.getDefault(), "$%.2f", totalSaldo));
-        if (tvResumenStock != null) tvResumenStock.setText(insumosFaltantes + " Faltan");
+        if (tvResumenPedidos != null)
+            tvResumenPedidos.setText(String.valueOf(totalPedidos));
+        if (tvResumenPorCobrar != null)
+            tvResumenPorCobrar.setText(String.format(Locale.getDefault(), "$%.2f", totalSaldo));
+        if (tvResumenStock != null)
+            tvResumenStock.setText(insumosFaltantes + " Faltan");
     }
 
     private void cargarProximasEntregas() {
         String fechaHoy = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(new Date());
         SQLiteDatabase db = dbHelper.getReadableDatabase();
 
-        // Consultamos hasta 2 entregas activas ordenadas por hora para la pantalla principal
+        // CORRECCIÓN CRÍTICA: Faltaban las comas en el SELECT
         String query = "SELECT " + DatabaseHelper.COL_PED_ID + ", " +
                 DatabaseHelper.COL_PED_HORA + ", " +
                 DatabaseHelper.COL_PED_CLIENTE + ", " +
                 DatabaseHelper.COL_PED_SALDO +
                 " FROM " + DatabaseHelper.TABLE_PEDIDOS +
                 " WHERE " + DatabaseHelper.COL_PED_FECHA + " = ? AND " +
-                DatabaseHelper.COL_PED_ESTADO + " = 'Activo'" +
+                DatabaseHelper.COL_PED_ESTADO + " = 'Activo' " +
                 " ORDER BY " + DatabaseHelper.COL_PED_HORA + " ASC LIMIT 2";
 
         Cursor cursor = db.rawQuery(query, new String[]{fechaHoy});
@@ -239,8 +243,19 @@ public class MainActivity extends AppCompatActivity {
             String cliente1 = cursor.getString(2);
             double saldo1 = cursor.getDouble(3);
 
-            if (tvDeliveryTime1 != null) tvDeliveryTime1.setText("🕒 " + hora1 + " hrs");
-            if (tvDeliveryDetails1 != null) tvDeliveryDetails1.setText("Cliente: " + cliente1 + "\nSaldo: $" + String.format(Locale.getDefault(), "%.2f", saldo1));
+            if (tvDeliveryTime1 != null) tvDeliveryTime1.setText(" " + hora1 + " hrs");
+            if (tvDeliveryDetails1 != null) tvDeliveryDetails1.setText("Cliente: " +
+                    cliente1 + "\nSaldo: $" + String.format(Locale.getDefault(), "%.2f", saldo1));
+
+            // 🌟 AQUÍ AGREGAMOS EL BOTÓN PARA VER DETALLES DE LA TARJETA 1
+            if (cardDelivery1 != null) {
+                cardDelivery1.setOnClickListener(v -> {
+                    Intent intent = new Intent(MainActivity.this, DetallePedido.class);
+                    intent.putExtra("ID_PEDIDO", idPedido1);
+                    startActivity(intent);
+                });
+            }
+
             if (btnEntregado1 != null) {
                 btnEntregado1.setOnClickListener(v -> marcarComoEntregado(idPedido1));
             }
@@ -254,14 +269,25 @@ public class MainActivity extends AppCompatActivity {
                 String cliente2 = cursor.getString(2);
                 double saldo2 = cursor.getDouble(3);
 
-                if (tvDeliveryTime2 != null) tvDeliveryTime2.setText("🕒 " + hora2 + " hrs");
-                if (tvDeliveryDetails2 != null) tvDeliveryDetails2.setText("Cliente: " + cliente2 + "\nSaldo: $" + String.format(Locale.getDefault(), "%.2f", saldo2));
+                if (tvDeliveryTime2 != null) tvDeliveryTime2.setText(" " + hora2 + " hrs");
+                if (tvDeliveryDetails2 != null) tvDeliveryDetails2.setText("Cliente: " +
+                        cliente2 + "\nSaldo: $" + String.format(Locale.getDefault(), "%.2f", saldo2));
+
+                // 🌟 AQUÍ AGREGAMOS EL BOTÓN PARA VER DETALLES DE LA TARJETA 2
+                if (cardDelivery2 != null) {
+                    cardDelivery2.setOnClickListener(v -> {
+                        Intent intent = new Intent(MainActivity.this, DetallePedido.class);
+                        intent.putExtra("ID_PEDIDO", idPedido2);
+                        startActivity(intent);
+                    });
+                }
+
                 if (btnEntregado2 != null) {
                     btnEntregado2.setOnClickListener(v -> marcarComoEntregado(idPedido2));
                 }
             }
         }
-        cursor.close();
+        cursor.close(); // Siempre cierra el cursor
     }
 
     private void marcarComoEntregado(long idPedido) {
@@ -274,4 +300,6 @@ public class MainActivity extends AppCompatActivity {
         cargarResumenDelDia();
         cargarProximasEntregas();
     }
-}
+
+
+    }

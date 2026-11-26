@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
@@ -63,14 +63,16 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="8dp"
-                    android:hint="Nombre del Cliente">
+                    android:hint="Nombre del Cliente"
+                    app:hintTextColor="#8B263E">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etNombreCliente"
-                        android:textColor="@android:color/darker_gray"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:inputType="textPersonName" />
+                        android:inputType="textPersonName"
+                        android:textColor="#222222"
+                        android:textColorHint="#4A4A4A" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
@@ -78,14 +80,16 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="8dp"
-                    android:hint="Teléfono de Contacto">
+                    android:hint="Teléfono de Contacto"
+                    app:hintTextColor="#8B263E">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etTelefonoCliente"
-                        android:textColor="@android:color/darker_gray"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:inputType="phone" />
+                        android:inputType="phone"
+                        android:textColor="#222222"
+                        android:textColorHint="#4A4A4A" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
@@ -93,14 +97,16 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="8dp"
-                    android:hint="Dirección o Punto de Entrega">
+                    android:hint="Dirección o Punto de Entrega"
+                    app:hintTextColor="#8B263E">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etDireccionEntrega"
-                        android:textColor="@android:color/darker_gray"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:inputType="textPostalAddress" />
+                        android:inputType="textPostalAddress"
+                        android:textColor="#222222"
+                        android:textColorHint="#4A4A4A" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <LinearLayout
@@ -114,33 +120,36 @@
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="4dp"
                         android:layout_weight="1"
-                        android:hint="Fecha de Entrega">
+                        android:hint="Fecha de Entrega"
+                        app:hintTextColor="#8B263E">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/etFechaEntrega"
                             android:layout_width="match_parent"
-                            android:textColor="@android:color/darker_gray"
                             android:layout_height="wrap_content"
                             android:focusable="false"
-                            android:inputType="date" />
+                            android:inputType="date"
+                            android:textColor="#222222"
+                            android:textColorHint="#4A4A4A" />
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <com.google.android.material.textfield.TextInputLayout
                         style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                         android:layout_width="0dp"
-                        android:textColor="@android:color/darker_gray"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="4dp"
                         android:layout_weight="1"
-                        android:hint="Hora de Entrega">
+                        android:hint="Hora de Entrega"
+                        app:hintTextColor="#8B263E">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/etHoraEntrega"
-                            android:textColor="@android:color/darker_gray"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:focusable="false"
-                            android:inputType="time" />
+                            android:inputType="time"
+                            android:textColor="#222222"
+                            android:textColorHint="#4A4A4A" />
                     </com.google.android.material.textfield.TextInputLayout>
                 </LinearLayout>
 
@@ -173,7 +182,6 @@
 
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/rvProductos"
-                    android:textColor="@android:color/black"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:nestedScrollingEnabled="false" />
@@ -191,16 +199,18 @@
                     style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="Notas (Ej: sin cebolla en general...)">
+                    android:hint="Notas (Ej: sin cebolla en general...)"
+                    app:hintTextColor="#8B263E">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etNotasGenerales"
-                        android:textColor="@android:color/darker_gray"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:gravity="top"
                         android:inputType="textMultiLine"
-                        android:lines="2" />
+                        android:lines="2"
+                        android:textColor="#222222"
+                        android:textColorHint="#4A4A4A" />
                 </com.google.android.material.textfield.TextInputLayout>
 
             </LinearLayout>
@@ -250,14 +260,16 @@
                     style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="Anticipo Recibido ($)">
+                    android:hint="Anticipo Recibido ($)"
+                    app:hintTextColor="#8B263E">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etAnticipo"
-                        android:textColor="@android:color/darker_gray"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:inputType="numberDecimal" />
+                        android:inputType="numberDecimal"
+                        android:textColor="#222222"
+                        android:textColorHint="#4A4A4A" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <LinearLayout
@@ -334,4 +346,4 @@
             app:cornerRadius="10dp" />
 
     </LinearLayout>
-</ScrollView>
+</androidx.core.widget.NestedScrollView>

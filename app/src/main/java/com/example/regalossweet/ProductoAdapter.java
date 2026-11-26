@@ -6,6 +6,7 @@ import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.TextView;
+
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -44,6 +45,9 @@ public class ProductoAdapter extends RecyclerView.Adapter<ProductoAdapter.Produc
         h.tvNombre.setText(p.getNombre());
         h.tvPrecio.setText(String.format(Locale.getDefault(), "$%.2f", p.getPrecio()));
         h.tvCantidad.setText(String.valueOf(cantidades[position]));
+
+        // Evita disparos accidentales al reciclar el ViewHolder
+        h.cbProducto.setOnCheckedChangeListener(null);
         h.cbProducto.setChecked(seleccionados[position]);
 
         boolean activo = seleccionados[position];
@@ -54,37 +58,48 @@ public class ProductoAdapter extends RecyclerView.Adapter<ProductoAdapter.Produc
         h.tvSubtotal.setText(String.format(Locale.getDefault(), "$%.2f", subtotal));
 
         h.cbProducto.setOnCheckedChangeListener((view, checked) -> {
-            seleccionados[position] = checked;
-            if (checked && cantidades[position] == 0) {
-                cantidades[position] = 1;
+            int pos = h.getBindingAdapterPosition();
+            if (pos == RecyclerView.NO_POSITION) return;
+
+            seleccionados[pos] = checked;
+            if (checked && cantidades[pos] == 0) {
+                cantidades[pos] = 1;
             }
             if (!checked) {
-                cantidades[position] = 0;
+                cantidades[pos] = 0;
             }
-            notifyItemChanged(position);
+            notifyItemChanged(pos);
             if (listener != null) listener.onCambio();
         });
 
         h.btnMas.setOnClickListener(v -> {
-            cantidades[position]++;
-            notifyItemChanged(position);
+            int pos = h.getBindingAdapterPosition();
+            if (pos == RecyclerView.NO_POSITION) return;
+
+            cantidades[pos]++;
+            notifyItemChanged(pos);
             if (listener != null) listener.onCambio();
         });
 
         h.btnMenos.setOnClickListener(v -> {
-            if (cantidades[position] > 1) {
-                cantidades[position]--;
+            int pos = h.getBindingAdapterPosition();
+            if (pos == RecyclerView.NO_POSITION) return;
+
+            if (cantidades[pos] > 1) {
+                cantidades[pos]--;
             } else {
-                cantidades[position] = 0;
-                seleccionados[position] = false;
+                cantidades[pos] = 0;
+                seleccionados[pos] = false;
             }
-            notifyItemChanged(position);
+            notifyItemChanged(pos);
             if (listener != null) listener.onCambio();
         });
     }
 
     @Override
-    public int getItemCount() { return productos.size(); }
+    public int getItemCount() {
+        return productos.size();
+    }
 
     public double getTotal() {
         double total = 0;
