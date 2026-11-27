@@ -214,6 +214,7 @@ public class Pedido_Rapido extends AppCompatActivity {
 
         // Transacción
         SQLiteDatabase db = dbHelper.getWritableDatabase();
+        boolean guardadoExitoso = false;
         db.beginTransaction();
         try {
             long idPedido = db.insert(DatabaseHelper.TABLE_PEDIDOS, null, pedidoValues);
@@ -242,17 +243,22 @@ public class Pedido_Rapido extends AppCompatActivity {
             Inventario_Almacen.descontarStock(db, mapaPedido);
 
             db.setTransactionSuccessful();
-            Toast.makeText(this, "Pedido registrado", Toast.LENGTH_LONG).show();
-
-            Intent intent = new Intent(Pedido_Rapido.this, MainActivity.class);
-            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-            startActivity(intent);
-            finish();
+            guardadoExitoso = true;
         } catch (Exception e) {
             Toast.makeText(this, "Error: " + e.getMessage(), Toast.LENGTH_LONG).show();
         } finally {
             db.endTransaction();
             db.close();
+        }
+
+        if (guardadoExitoso) {
+            Toast.makeText(this, "Pedido registrado", Toast.LENGTH_LONG).show();
+            ProgramadorNotificaciones.programarAlarma(this, nombre, fecha, hora);
+
+            Intent intent = new Intent(Pedido_Rapido.this, MainActivity.class);
+            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            startActivity(intent);
+            finish();
         }
     }
 
