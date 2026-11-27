@@ -30,15 +30,13 @@ public class PedidoAdapter extends RecyclerView.Adapter<PedidoAdapter.PedidoView
     public void onBindViewHolder(@NonNull PedidoViewHolder holder, int position) {
         Pedido pedido = listaPedidos.get(position);
         holder.tvCliente.setText(pedido.getCliente());
-        holder.tvCategoria.setText(pedido.getCategoria());
         holder.tvFechaHora.setText("Entrega: " + pedido.getFecha() + " - " + pedido.getHora());
         holder.tvTotal.setText("Total: $" + pedido.getTotal() + " | Saldo: $" + pedido.getSaldo());
 
-        // Acción al presionar el botón de ver detalle en cada tarjeta
         holder.btnVerDetalle.setOnClickListener(v -> {
             Context context = v.getContext();
             Intent intent = new Intent(context, DetallePedido.class);
-            intent.putExtra("ID_PEDIDO", pedido.getId()); // Le mandamos el ID único del pedido
+            intent.putExtra("ID_PEDIDO", pedido.getId());
             context.startActivity(intent);
         });
     }
@@ -54,16 +52,15 @@ public class PedidoAdapter extends RecyclerView.Adapter<PedidoAdapter.PedidoView
     }
 
     static class PedidoViewHolder extends RecyclerView.ViewHolder {
-        TextView tvCliente, tvCategoria, tvFechaHora, tvTotal;
+        TextView tvCliente, tvFechaHora, tvTotal;
         Button btnVerDetalle;
 
         public PedidoViewHolder(@NonNull View itemView) {
             super(itemView);
             tvCliente = itemView.findViewById(R.id.tvClienteItem);
-
             tvFechaHora = itemView.findViewById(R.id.tvFechaHoraItem);
             tvTotal = itemView.findViewById(R.id.tvTotalItem);
-            btnVerDetalle = itemView.findViewById(R.id.btnVerDetalleItem); // Asegúrate de que el botón en item_pedido.xml tenga este ID
+            btnVerDetalle = itemView.findViewById(R.id.btnVerDetalleItem);
         }
     }
 }

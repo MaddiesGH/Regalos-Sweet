@@ -67,7 +67,7 @@ public class NotificacionReceiver extends BroadcastReceiver {
                 .setSmallIcon(android.R.drawable.ic_dialog_info)
                 .setContentTitle("¡Entrega próxima en 2 Horas!")
                 .setContentText("Pedido de: " + (cliente != null ? cliente : "Cliente") + " programado para las " + (horaEntrega != null ? horaEntrega : ""))
-                .setPriority(NotificationCompat.PRIORITY_HIGH) // Corregido NOTIFICATIONCompat
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setSound(sonidoUri)
                 .setContentIntent(contentIntent)
                 .setAutoCancel(true);
@@ -77,8 +77,8 @@ public class NotificacionReceiver extends BroadcastReceiver {
 
     private void mostrarNotificacionListaCompras(Context context, NotificationManager notificationManager, Intent intent) {
         String insumo = intent.getStringExtra("insumo");
-        String stockActual = intent.getStringExtra("stock_actual"); // Ahora coincide con el emisor
-        String stockMinimo = intent.getStringExtra("stock_minimo"); // Ahora coincide con el emisor
+        String stockActual = intent.getStringExtra("stock_actual"); 
+        String stockMinimo = intent.getStringExtra("stock_minimo");
         String unidad = intent.getStringExtra("unidad");
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {

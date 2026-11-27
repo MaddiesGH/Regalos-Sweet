@@ -81,7 +81,7 @@ public class ProgramadorNotificaciones {
         intent.putExtra(NotificacionReceiver.EXTRA_TIPO, NotificacionReceiver.TIPO_LISTA_COMPRAS);
         intent.putExtra("insumo", nombreInsumo);
 
-        // Corregidos los nombres de las llaves para que coincidan con el receptor
+ 
         intent.putExtra("stock_actual", stockActualFormateado);
         intent.putExtra("stock_minimo", stockMinimoFormateado);
         intent.putExtra("unidad", unidad);

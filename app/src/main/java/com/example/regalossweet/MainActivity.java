@@ -218,7 +218,7 @@ public class MainActivity extends AppCompatActivity {
         String fechaHoy = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(new Date());
         SQLiteDatabase db = dbHelper.getReadableDatabase();
 
-        // CORRECCIÓN CRÍTICA: Faltaban las comas en el SELECT
+
         String query = "SELECT " + DatabaseHelper.COL_PED_ID + ", " +
                 DatabaseHelper.COL_PED_HORA + ", " +
                 DatabaseHelper.COL_PED_CLIENTE + ", " +
@@ -247,7 +247,7 @@ public class MainActivity extends AppCompatActivity {
             if (tvDeliveryDetails1 != null) tvDeliveryDetails1.setText("Cliente: " +
                     cliente1 + "\nSaldo: $" + String.format(Locale.getDefault(), "%.2f", saldo1));
 
-            // 🌟 AQUÍ AGREGAMOS EL BOTÓN PARA VER DETALLES DE LA TARJETA 1
+            // AQUÍ AGREGAMOS EL BOTÓN PARA VER DETALLES DE LA TARJETA 1
             if (cardDelivery1 != null) {
                 cardDelivery1.setOnClickListener(v -> {
                     Intent intent = new Intent(MainActivity.this, DetallePedido.class);
@@ -273,7 +273,7 @@ public class MainActivity extends AppCompatActivity {
                 if (tvDeliveryDetails2 != null) tvDeliveryDetails2.setText("Cliente: " +
                         cliente2 + "\nSaldo: $" + String.format(Locale.getDefault(), "%.2f", saldo2));
 
-                // 🌟 AQUÍ AGREGAMOS EL BOTÓN PARA VER DETALLES DE LA TARJETA 2
+                //  AQUÍ AGREGAMOS EL BOTÓN PARA VER DETALLES DE LA TARJETA 2
                 if (cardDelivery2 != null) {
                     cardDelivery2.setOnClickListener(v -> {
                         Intent intent = new Intent(MainActivity.this, DetallePedido.class);

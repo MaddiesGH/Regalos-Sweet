@@ -490,6 +490,16 @@ public class Inventario_Almacen extends AppCompatActivity {
                         return;
                     }
 
+                    if (nuevo <= minimo) {
+                        ProgramadorNotificaciones.notificarListaComprasActualizada(
+                                getApplicationContext(),
+                                insumo.getNombre(),
+                                formatearCantidad(nuevo),
+                                formatearCantidad(minimo),
+                                insumo.getUnidad()
+                        );
+                    }
+
                     Toast.makeText(this, insumo.getNombre() + " "
                                     + formatearCantidad(actual) + " -> "
                                     + formatearCantidad(nuevo) + " " + unidad,
